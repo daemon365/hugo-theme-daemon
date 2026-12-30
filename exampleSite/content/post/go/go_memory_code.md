@@ -1,4 +1,6 @@
 ---
+series: ["Go 运行时"]
+seriesOrder: 1
 title: "go 内存管理"
 date: 2024-12-10T00:00:00+08:00
 categories: ["go"]

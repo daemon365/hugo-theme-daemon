@@ -1,78 +1,61 @@
-<!-- SEO Meta Tags -->
-<meta name="description" content="{{ if .Description }}{{ .Description }}{{ else if .IsPage }}{{ .Summary | truncate 155 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-<meta name="keywords" content="{{ if .Keywords }}{{ delimit .Keywords ", " }}{{ else if .Params.tags }}{{ delimit .Params.tags ", " }}{{ else }}{{ delimit .Site.Params.keywords ", " }}{{ end }}">
-<meta name="author" content="{{ if .Params.author }}{{ .Params.author }}{{ else }}{{ .Site.Params.author }}{{ end }}">
-
-<!-- Open Graph / Facebook -->
-<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
-<meta property="og:url" content="{{ .Permalink }}">
-<meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}">
-<meta property="og:description" content="{{ if .Description }}{{ .Description }}{{ else if .IsPage }}{{ .Summary | truncate 155 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-{{ with .Params.image }}
-<meta property="og:image" content="{{ . | absURL }}">
-{{ else }}
-{{ with .Site.Params.defaultImage }}
-<meta property="og:image" content="{{ . | absURL }}">
-{{ end }}
-{{ end }}
-<meta property="og:locale" content="{{ site.Language.Lang | default "en" }}">
-<meta property="og:site_name" content="{{ .Site.Title }}">
-
-{{ if .IsPage }}
-<meta property="article:published_time" content="{{ .PublishDate.Format "2006-01-02T15:04:05Z07:00" }}">
-<meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
-<meta property="article:author" content="{{ .Params.author | default .Site.Params.author }}">
-{{ with .Params.categories }}
-<meta property="article:section" content="{{ index . 0 }}">
-{{ end }}
-{{ range .Params.tags }}
-<meta property="article:tag" content="{{ . }}">
-{{ end }}
-{{ end }}
-
-<!-- Twitter Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:url" content="{{ .Permalink }}">
-<meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}">
-<meta name="twitter:description" content="{{ if .Description }}{{ .Description }}{{ else if .IsPage }}{{ .Summary | truncate 155 }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-{{ with .Params.image }}
-<meta name="twitter:image" content="{{ . | absURL }}">
-{{ else }}
-{{ with .Site.Params.defaultImage }}
-<meta name="twitter:image" content="{{ . | absURL }}">
-{{ end }}
-{{ end }}
-{{ with .Site.Params.social }}{{ with .twitter }}
-<meta name="twitter:creator" content="@{{ . }}">
-{{ end }}{{ end }}
-
-<!-- Canonical URL -->
+{{- $isPost := and .IsPage (in (slice "post" "posts") .Type) -}}
+{{- $lang := site.LanguageCode | default site.Language.Lang -}}
+{{- if eq (lower $lang) "zh-cn" }}{{ $lang = "zh-CN" }}{{ end -}}
+{{- $locale := cond (eq $lang "en") "en_US" (replace $lang "-" "_") -}}
+{{- $title := cond .IsHome site.Title (printf "%s - %s" .Title site.Title) -}}
+{{- $author := .Params.author | default site.Params.author | default site.Title -}}
+{{- $image := .Params.image | default site.Params.defaultImage | default site.Params.avatar -}}
+{{- $desc := .Description -}}
+{{- if and (not $desc) .IsPage -}}
+  {{- $desc = substr (.Summary | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace) 0 155 -}}
+{{- end -}}
+{{- $desc = $desc | default site.Params.description | default $title -}}
+<meta name="description" content="{{ $desc }}">
+{{ with or .Keywords .Params.tags site.Params.keywords }}<meta name="keywords" content="{{ delimit . ", " }}">{{ end }}
+<meta name="author" content="{{ $author }}">
 <link rel="canonical" href="{{ .Permalink }}">
-
-<!-- RSS -->
 {{ with .OutputFormats.Get "RSS" }}
-<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
+<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">
 {{ end }}
+{{ if or .Params.noindex (eq .Kind "404") }}<meta name="robots" content="noindex, nofollow">{{ end }}
 
-<!-- JSON-LD Structured Data -->
-{{- $author := .Params.author | default .Site.Params.author -}}
-{{- $desc := cond (ne .Description "") .Description (.Summary | plainify | truncate 155) -}}
-{{- $ld := dict "@context" "https://schema.org" "inLanguage" (site.Language.Lang | default "en") -}}
-{{- if .IsPage -}}
-  {{- $logo := .Site.Params.logo | default .Site.Params.favicon -}}
-  {{- $publisher := dict "@type" "Organization" "name" .Site.Title -}}
-  {{- with $logo }}{{ $publisher = merge $publisher (dict "logo" (dict "@type" "ImageObject" "url" (. | absURL))) }}{{ end -}}
-  {{- $ld = merge $ld (dict "@type" "BlogPosting" "headline" .Title "description" $desc "datePublished" (.PublishDate.Format "2006-01-02T15:04:05Z07:00") "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00") "author" (dict "@type" "Person" "name" $author) "publisher" $publisher "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)) -}}
-  {{- with .Params.image }}{{ $ld = merge $ld (dict "image" (. | absURL)) }}{{ end -}}
-{{- else -}}
-  {{- $ld = merge $ld (dict "@type" "WebSite" "name" .Site.Title "url" .Site.Home.Permalink "description" .Site.Params.description "publisher" (dict "@type" "Organization" "name" .Site.Title)) -}}
+<meta property="og:type" content="{{ cond $isPost "article" "website" }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:locale" content="{{ $locale }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta name="twitter:card" content="{{ if .Params.image }}summary_large_image{{ else }}summary{{ end }}">
+<meta name="twitter:url" content="{{ .Permalink }}">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $desc }}">
+{{ with $image }}
+<meta property="og:image" content="{{ . | absURL }}">
+<meta name="twitter:image" content="{{ . | absURL }}">
+{{ end }}
+{{ with site.Params.social.twitter }}<meta name="twitter:creator" content="@{{ . }}">{{ end }}
+
+{{- $publisher := dict "@type" "Organization" "name" site.Title -}}
+{{- with or site.Params.logo site.Params.avatar site.Params.favicon -}}
+  {{- $publisher = merge $publisher (dict "logo" (dict "@type" "ImageObject" "url" (. | absURL))) -}}
+{{- end -}}
+{{- $schemaType := cond .IsHome "WebSite" "WebPage" -}}
+{{- $ld := dict "@context" "https://schema.org" "@type" $schemaType "url" .Permalink "name" $title "inLanguage" $lang "description" $desc "publisher" $publisher -}}
+{{- with $image }}{{ $ld = merge $ld (dict "image" (. | absURL)) }}{{ end -}}
+{{- if $isPost -}}
+  {{- $ld = merge $ld (dict "@type" "BlogPosting" "headline" .Title "author" (dict "@type" "Person" "name" $author) "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)) -}}
+  {{- with .PublishDate }}
+    {{- $date := .Format "2006-01-02T15:04:05Z07:00" }}
+    <meta property="article:published_time" content="{{ $date }}">
+    {{- $ld = merge $ld (dict "datePublished" $date) -}}
+  {{- end -}}
+  {{- with .Lastmod }}
+    {{- $date := .Format "2006-01-02T15:04:05Z07:00" }}
+    <meta property="article:modified_time" content="{{ $date }}">
+    {{- $ld = merge $ld (dict "dateModified" $date) -}}
+  {{- end }}
+  <meta property="article:author" content="{{ $author }}">
+  {{ with .Params.categories }}<meta property="article:section" content="{{ index . 0 }}">{{ end }}
+  {{ range .Params.tags }}<meta property="article:tag" content="{{ . }}">{{ end }}
 {{- end }}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
-
-<!-- Additional SEO -->
-{{ if .Params.noindex }}
-<meta name="robots" content="noindex, nofollow">
-{{ else }}
-<meta name="robots" content="index, follow">
-<meta name="googlebot" content="index, follow">
-{{ end }}

@@ -25,6 +25,9 @@
                     </a>
                     {{ end }}
                     
+                    {{ if gt (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}
+                    <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ i18n "lastModified" }} {{ .Lastmod.Format "2006-01-02" }}</time>
+                    {{ end }}
                     {{ if .ReadingTime }}
                     <span class="reading-time">
                         <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -66,18 +69,31 @@
             </div>
             
             <footer class="post-footer">
+                {{ $previous := .PrevInSection }}
+                {{ $next := .NextInSection }}
+                {{ $series := index (.GetTerms "series") 0 }}
+                {{ with $series }}
+                    {{ $parts := .Pages.ByParam "seriesOrder" }}
+                    {{ $previous = $parts.Next $ }}
+                    {{ $next = $parts.Prev $ }}
+                {{ end }}
+                {{ if ne .Params.showLicense false }}
                 <div class="post-license">
                     <p><strong>{{ i18n "articleTitle" }}:</strong> {{ .Title }}</p>
                     <p><strong>{{ i18n "author" }}:</strong> {{ .Site.Params.author }}</p>
-                    <p><strong>{{ i18n "permalink" }}:</strong> <a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+                    {{ with $series }}
+                    <p><strong>{{ i18n "series" }}:</strong> <a href="{{ .RelPermalink }}">{{ .Data.Term }}</a></p>
+                    {{ end }}
+                    <p><strong>{{ i18n "permalink" }}:</strong> <a href="{{ .Permalink }}">{{ .Permalink | htmlEscape | replaceRE "([/_-])" "$1<wbr>" | safeHTML }}</a></p>
                     <p><strong>{{ i18n "license" }}:</strong> {{ i18n "licenseNotice" }}
                         <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">BY-NC-SA</a>. {{ i18n "licenseCite" }}
                     </p>
                 </div>
                 
+                {{ end }}
                 <!-- Navigation -->
                 <nav class="post-navigation">
-                    {{ with and .Section .PrevInSection }}
+                    {{ with and .Section $previous }}
                     <a href="{{ .RelPermalink }}" class="nav-prev">
                         <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -90,7 +106,7 @@
                     </a>
                     {{ end }}
                     
-                    {{ with and .Section .NextInSection }}
+                    {{ with and .Section $next }}
                     <a href="{{ .RelPermalink }}" class="nav-next">
                         <div>
                             <span class="nav-label">{{ i18n "next" }}</span>
@@ -104,6 +120,19 @@
                     {{ end }}
                 </nav>
                 
+                {{ if in (slice "post" "posts") .Type }}
+                    {{ $posts := where site.RegularPages "Type" "in" (slice "post" "posts") }}
+                    {{ $related := $posts.Related . }}
+                    {{ with $previous }}{{ $related = where $related "RelPermalink" "ne" .RelPermalink }}{{ end }}
+                    {{ with $next }}{{ $related = where $related "RelPermalink" "ne" .RelPermalink }}{{ end }}
+                    {{ with first 3 $related }}
+                    <section class="archives-list">
+                        <h3>{{ i18n "relatedPosts" }}</h3>
+                        {{ partial "article-links.html" . }}
+                    </section>
+                    {{ end }}
+                {{ end }}
+
                 <!-- Comments Section -->
                 {{ if and .Site.Params.comments .Site.Params.comments.enable }}
                 <div class="post-comments">
@@ -126,6 +155,7 @@
     </div>
 </div>
 
+{{ if and (ne .Params.showToc false) (in .TableOfContents "<a ") }}
 <!-- Floating TOC Button -->
 <div class="toc-float-button" id="tocButton" role="button" tabindex="0" aria-label="{{ i18n "tableOfContents" }}">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -149,4 +179,5 @@
         {{ .TableOfContents }}
     </div>
 </div>
+{{ end }}
 {{ end }}

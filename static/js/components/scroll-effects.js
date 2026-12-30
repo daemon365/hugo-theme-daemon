@@ -24,27 +24,3 @@
         header.style.boxShadow = scrollTop > 10 ? '0 2px 8px rgba(0, 0, 0, 0.06)' : 'none';
     });
 })();
-
-// ===== Smooth Scroll for Anchor Links =====
-(function() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const href = this.getAttribute('href');
-            if (href === '#') return;
-            
-            e.preventDefault();
-            let target = null;
-            try { target = document.querySelector(href); } catch (err) { return; }
-            
-            if (target) {
-                const headerHeight = document.querySelector('.site-header')?.offsetHeight || 0;
-                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
-                
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-})();

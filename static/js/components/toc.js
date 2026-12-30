@@ -1,99 +1,114 @@
-// ===== Floating TOC =====
 (function() {
-    const tocButton = document.getElementById('tocButton');
-    const tocPanel = document.getElementById('tocPanel');
-    const tocClose = document.getElementById('tocClose');
-    const tocNav = document.querySelector('.toc-panel-nav');
-    
-    // Only show TOC button if there's content
-    if (tocButton && tocNav && tocNav.querySelector('ul')) {
-        // Show TOC button
-        tocButton.classList.add('visible');
-        
-        // Toggle TOC panel with button only
-        tocButton.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isActive = tocPanel.classList.contains('active');
-            if (isActive) {
-                tocPanel.classList.remove('active');
-                tocButton.classList.remove('active');
-            } else {
-                tocPanel.classList.add('active');
-                tocButton.classList.add('active');
-            }
-        });
-        
-        // Close button
-        tocClose.addEventListener('click', (e) => {
-            e.stopPropagation();
-            tocPanel.classList.remove('active');
-            tocButton.classList.remove('active');
-        });
-        
-        const headings = document.querySelectorAll('.post-body h2, .post-body h3, .post-body h4');
-        const tocLinks = tocNav.querySelectorAll('a');
+    const button = document.getElementById('tocButton');
+    const panel = document.getElementById('tocPanel');
+    if (!button || !panel) return;
 
-        // Smooth scroll to heading
-        tocLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                
-                const href = link.getAttribute('href');
-                if (!href || !href.startsWith('#')) {
-                    return;
-                }
-                
-                const targetId = decodeURIComponent(href.substring(1));
-                const target = document.getElementById(targetId);
-                
-                if (target) {
-                    const headerHeight = document.querySelector('.site-header')?.offsetHeight || 60;
-                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
-                    
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                    
-                    // Close panel on mobile after a short delay
-                    setTimeout(() => {
-                        if (window.innerWidth <= 768) {
-                            tocPanel.classList.remove('active');
-                            tocButton.classList.remove('active');
-                        }
-                    }, 300);
-                }
-            });
-        });
+    const nav = panel.querySelector('.toc-panel-nav');
+    const links = [...nav.querySelectorAll('a[href^="#"]')];
+    const sections = links.map(link => ({
+        link,
+        heading: document.getElementById(decodeURIComponent(link.hash.slice(1)))
+    })).filter(section => section.heading);
+    if (!sections.length) return;
 
-        // Highlight active section in TOC
-        const observerOptions = {
-            rootMargin: '-80px 0px -80% 0px',
-            threshold: 0
-        };
+    const header = document.querySelector('.site-header');
+    let current;
+    let offset;
+    let frame;
 
-        const observerCallback = (entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const id = entry.target.getAttribute('id');
-                    tocLinks.forEach(link => {
-                        link.classList.remove('active');
-                        if (decodeURIComponent(link.getAttribute('href')) === `#${id}`) {
-                            link.classList.add('active');
-                        }
-                    });
-                }
-            });
-        };
-
-        const observer = new IntersectionObserver(observerCallback, observerOptions);
-        headings.forEach(heading => {
-            if (heading.id) {
-                observer.observe(heading);
-            }
-        });
-    } else if (tocButton) {
-        // Hide TOC button if no content
-        tocButton.style.display = 'none';
+    // Scroll the navigation alone. Calling scrollIntoView on a fixed panel
+    // can also scroll the document and disturb the reader's current position.
+    function revealCurrent() {
+        if (!current || !panel.offsetHeight) return;
+        const item = current.getBoundingClientRect();
+        const bounds = nav.getBoundingClientRect();
+        if (item.top < bounds.top) nav.scrollTop += item.top - bounds.top;
+        else if (item.bottom > bounds.bottom) nav.scrollTop += item.bottom - bounds.bottom;
     }
+
+    function setOpen(open) {
+        panel.classList.toggle('active', open);
+        button.classList.toggle('active', open);
+        button.setAttribute('aria-expanded', String(open));
+        if (open && getComputedStyle(panel).visibility === 'visible') focusCurrent();
+    }
+
+    function focusCurrent() {
+        revealCurrent();
+        current.focus({preventScroll: true});
+    }
+
+    // Wait until the opening animation has made the link focusable.
+    panel.addEventListener('transitionend', event => {
+        if (event.target === panel && event.propertyName === 'visibility' &&
+            panel.classList.contains('active') && document.activeElement === button) {
+            focusCurrent();
+        }
+    });
+    button.classList.add('visible');
+    button.setAttribute('aria-controls', panel.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => setOpen(!panel.classList.contains('active')));
+    function closePanel() {
+        setOpen(false);
+        button.focus({preventScroll: true});
+    }
+    panel.querySelector('#tocClose').addEventListener('click', closePanel);
+    button.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closePanel();
+        if (button.tagName !== 'BUTTON' && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            button.click();
+        }
+    });
+    panel.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closePanel();
+    });
+    nav.addEventListener('click', event => {
+        // Preserve native fragment links, including history and the URL hash.
+        if (event.target.closest('a')) setOpen(false);
+    });
+    function closeOutside(event) {
+        if (panel.classList.contains('active') && !panel.contains(event.target) && !button.contains(event.target)) {
+            setOpen(false);
+        }
+    }
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+
+    function updateCurrent() {
+        frame = null;
+        // Find the last heading above the reading line in either direction.
+        let start = 0;
+        let end = sections.length;
+        while (start < end) {
+            const middle = Math.floor((start + end) / 2);
+            if (sections[middle].heading.getBoundingClientRect().top <= offset) start = middle + 1;
+            else end = middle;
+        }
+        const next = sections[Math.max(0, start - 1)].link;
+        if (current === next) return;
+        current?.classList.remove('active');
+        current?.removeAttribute('aria-current');
+        current = next;
+        current.classList.add('active');
+        current.setAttribute('aria-current', 'location');
+        if (panel.classList.contains('active') && !nav.contains(document.activeElement)) revealCurrent();
+    }
+
+    function measure() {
+        const fixed = header && ['fixed', 'sticky'].includes(getComputedStyle(header).position);
+        const margin = (fixed ? header.offsetHeight : 0) + 20;
+        offset = margin + 2;
+        sections.forEach(({heading}) => {
+            heading.style.scrollMarginTop = margin + 'px';
+        });
+        updateCurrent();
+    }
+    window.addEventListener('scroll', () => {
+        if (!frame) frame = requestAnimationFrame(updateCurrent);
+    }, {passive: true});
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    measure();
 })();

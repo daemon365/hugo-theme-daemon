@@ -75,6 +75,18 @@ other = "Enter 2 or more characters to start searching"
 [searchNoResults]
 other = "No results found"
 
+[searchLoading]
+other = "Loading search index…"
+
+[searchError]
+other = "Could not load the search index. Please try again."
+
+[searchRetry]
+other = "Retry"
+
+[searchCount]
+other = "Matches"
+
 [searchResults]
 one = "{{ .Count }} result"
 other = "{{ .Count }} results"
@@ -250,3 +262,8 @@ other = "Explore by category"
 
 [findByTag]
 other = "Find articles by tag"
+
+[series]
+other = "Series"
+[seriesReading]
+other = "Reading series"

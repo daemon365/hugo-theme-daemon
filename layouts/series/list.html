@@ -1,0 +1,24 @@
+{{ define "main" }}
+<div class="archives-container">
+    <div class="container">
+        {{ if eq .Kind "taxonomy" }}
+        <header class="page-header">
+            <h1 class="page-title">{{ i18n "seriesReading" }}</h1>
+        </header>
+        {{ range .Pages.ByDate.Reverse }}
+        <section class="archive-year">
+            <h2 class="year-title"><a href="{{ .RelPermalink }}">{{ .Data.Term }}</a></h2>
+            {{ partial "article-links.html" (.Pages.ByParam "seriesOrder") }}
+        </section>
+        {{ end }}
+        {{ else }}
+        <header class="page-header">
+            <h1 class="page-title">{{ .Data.Term }}</h1>
+            <a href="{{ .Parent.RelPermalink }}">{{ i18n "seriesReading" }}</a>
+        </header>
+        {{ with .Content }}{{ . }}{{ end }}
+        {{ partial "article-links.html" (.Pages.ByParam "seriesOrder") }}
+        {{ end }}
+    </div>
+</div>
+{{ end }}

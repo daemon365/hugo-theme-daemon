@@ -1,4 +1,6 @@
 ---
+series: ["Go 运行时"]
+seriesOrder: 2
 title: "Go 垃圾回收原理"
 date: 2024-12-17T00:00:00+08:00
 categories: ["go"]

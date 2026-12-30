@@ -1,0 +1,28 @@
+{{- $url := urls.Parse .Destination -}}
+{{- $path := strings.TrimPrefix "/" $url.Path -}}
+{{- $size := false -}}
+{{- $variants := slice -}}
+{{- if and (not $url.IsAbs) (not $url.Host) (in (slice ".jpg" ".jpeg" ".png" ".gif" ".webp") (lower (path.Ext $path))) -}}
+  {{- $image := .Page.Resources.GetMatch $path -}}
+  {{- if and (not $image) (hasPrefix $url.Path "/") -}}
+    {{- $image = resources.Get $path -}}
+  {{- end -}}
+  {{- if $image -}}
+    {{- $size = $image -}}
+    {{- if and (gt $image.Width 1200) (ne (lower (path.Ext $path)) ".gif") -}}
+      {{- range slice 800 1600 -}}
+        {{- if gt $image.Width . -}}
+          {{- $small := $image.Resize (printf "%dx webp q90" .) -}}
+          {{- $variants = $variants | append (printf "%s %dw" $small.RelPermalink .) -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $variants = $variants | append (printf "%s %dw" $url.Path $image.Width) -}}
+    {{- end -}}
+  {{- else if and (hasPrefix $url.Path "/") (fileExists (path.Join "static" $path)) -}}
+    {{- $size = images.Config (path.Join "static" $path) -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- with $size }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}
+  {{- with $variants }} srcset="{{ delimit . ", " | safeHTMLAttr }}" sizes="(max-width: 480px) calc(100vw - 32px), (max-width: 1048px) calc(100vw - 48px), 1000px"{{ end }}>

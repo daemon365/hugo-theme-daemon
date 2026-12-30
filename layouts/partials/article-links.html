@@ -1,0 +1,10 @@
+<div class="archive-posts">
+    {{ range . }}
+    <article class="archive-item">
+        <time datetime="{{ .Date.Format "2006-01-02" }}" class="archive-date">{{ .Date.Format "2006-01-02" }}</time>
+        <div class="archive-content">
+            <h3 class="archive-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        </div>
+    </article>
+    {{ end }}
+</div>

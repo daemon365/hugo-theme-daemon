@@ -1,546 +1,170 @@
 # Daemon
 
-中文 | [English](README.md)
+简体中文 · [English](README.md)
 
-一个极简的 Hugo 主题，采用 Apple 设计风格 - 干净、优雅、美观。
+Daemon 是面向技术博客的 [Hugo](https://gohugo.io/) 主题，支持按阅读顺序组织系列文章、推荐相关文章和浏览器端全文搜索。界面提供简体中文和英文两种语言。
 
-![Hugo Version](https://img.shields.io/badge/Hugo-%3E%3D0.112.0-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+已使用 **Hugo Extended 0.154.5** 验证构建，无需安装 Node.js。
 
-## ✨ 特性
+## 预览示例站
 
-- 🎨 **Apple 设计风格** - 极简白色主题，柔和阴影和圆角设计
-- 🔍 **内置搜索** - 快速全文搜索，支持键盘快捷键 (Cmd/Ctrl + K)
-- 📑 **目录自动编号** - 浮动 TOC 面板，层级自动编号（1., 1.1, 1.2 等），iOS 风格动画
-- 📦 **模块化架构** - CSS/JS 组件化，易于维护和自定义
-- 💻 **代码高亮** - 浅色主题代码块，一键复制
-- 📱 **响应式设计** - 完美支持移动端、平板和桌面
-- ⚡ **性能优化** - 轻量快速加载
-- 🏷️ **标签和分类** - 完整的分类系统
-- 📦 **归档页面** - 按年份组织文章
-- 🎭 **毛玻璃效果** - 头部带 backdrop-filter 透明效果
-- 🎬 **流畅动画** - 微交互提升用户体验
-- 💬 **评论系统** - Utterances 集成（基于 GitHub Issues）
-- 📈 **阅读进度** - 顶部进度条显示滚动位置
-- 🔝 **返回顶部** - 按钮显示滚动百分比
-- ➗ **数学渲染** - KaTeX 支持数学公式
-- 🌍 **多语言** - i18n 支持（英文和中文）
-- 🔎 **SEO 优化** - Open Graph、Twitter Card、JSON-LD 结构化数据
-- 📡 **RSS 订阅** - 完整内容 RSS 支持
-- 📱 **PWA 支持** - 渐进式 Web 应用，支持离线访问和安装到桌面
+在主题仓库根目录运行以下命令。
 
-## 📸 预览
+```sh
+cd exampleSite
+hugo server --themesDir ../.. -D
+```
 
-### 主页
-干净的主页设计，展示最新文章和个人信息。
+打开 [localhost:1313](http://localhost:1313/) 即可预览。示例站使用 [exampleSite/config.yaml](exampleSite/config.yaml)。
 
-### 文章页
-右侧显示目录，支持平滑滚动和当前章节高亮。
+## 安装到 Hugo 站点
 
-### 归档页
-按年份组织的文章列表。
+如果站点由 Git 管理，可以在站点根目录将主题添加为子模块。
 
-### 搜索功能
-模态框搜索，支持全文检索。
-
-## 🚀 快速开始
-
-### 安装
-
-#### 方法 1：Git Submodule（推荐）
-
-```bash
-cd your-hugo-site
+```sh
 git submodule add https://github.com/daemon365/hugo-theme-daemon.git themes/hugo-theme-daemon
 ```
 
-#### 方法 2：Git Clone
+如果站点已经记录了这个子模块，运行 `git submodule update --init themes/hugo-theme-daemon` 即可。也可以直接将主题仓库克隆到 `themes/hugo-theme-daemon`。
 
-```bash
-cd your-hugo-site/themes
-git clone https://github.com/daemon365/hugo-theme-daemon.git
+### 站点配置
+
+将以下示例保存为 `hugo.yaml`，或把需要的字段合并到现有配置。发布前请替换站点网址和作者信息。
+
+```yaml
+baseURL: "https://example.org/"
+title: "开发笔记"
+theme: "hugo-theme-daemon"
+defaultContentLanguage: "zh-cn"
+languageCode: "zh-cn"
+hasCJKLanguage: true
+
+pagination:
+  pagerSize: 10
+
+markup:
+  highlight:
+    style: "monokailight"
+    tabWidth: 4
+  tableOfContents:
+    startLevel: 2
+    endLevel: 4
+    ordered: false
+
+outputs:
+  home: [HTML, RSS, JSON]
+
+services:
+  rss:
+    limit: 20
+
+taxonomies:
+  tag: "tags"
+  category: "categories"
+  series: "series"
+
+related:
+  includeNewer: true
+  threshold: 30
+  toLower: true
+  indices:
+    - name: series
+      weight: 140
+    - name: tags
+      weight: 100
+    - name: categories
+      weight: 45
+
+params:
+  author: "Lin"
+  description: "记录源码阅读、架构设计与工程实践。"
+  rss:
+    fullContent: true
 ```
 
-#### 方法 3：下载
+示例默认使用简体中文。英文站点可以将 `defaultContentLanguage` 和 `languageCode` 都设为 `en`，并移除 `hasCJKLanguage`。使用 `params.description` 设置页面元数据和 RSS 订阅源中的站点简介。
 
-下载最新版本并解压到 `themes/hugo-theme-daemon` 目录。
+### 写文章
 
-### 配置
+将文章保存在 `content/post/` 下，例如 `content/post/go/scheduler.md`。
 
-将以下配置添加到你的 `hugo.toml` 或 `config.toml`：
+```markdown
+---
+title: "Go 如何调度 goroutine"
+date: 2024-12-07T14:23:31+08:00
+description: "沿着调度器的运行队列，跟踪一个 goroutine 的执行过程。"
+categories: ["go"]
+tags: ["go", "runtime"]
+series: ["Go 运行时"]
+seriesOrder: 1
+---
 
-```toml
-baseURL = "https://yourdomain.com/"
-languageCode = "zh-cn"
-title = "Your Site Title"
-theme = "hugo-theme-daemon"
+## 运行队列
 
-enableEmoji = true
-[pagination]
-  pagerSize = 10
-
-[markup]
-  [markup.highlight]
-    style = "monokailight"
-    lineNos = false
-    lineNumbersInTable = false
-    tabWidth = 4
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
-  [markup.tableOfContents]
-    startLevel = 2
-    endLevel = 4
-    ordered = false
-
-[outputs]
-  home = ["HTML", "RSS", "JSON"]
-
-[taxonomies]
-  tag = "tags"
-  category = "categories"
-
-[params]
-  author = "Your Name"
-  subtitle = "Your subtitle or motto"
-  bio = "A brief introduction about yourself"
-  
-  avatar = "/imgs/avatar.png"
-  # favicon = "/favicon.ico"  # 可选：需要将 favicon.ico 放到 static/ 目录
-  
-  # PWA 图标（可选）
-  icon192 = "/imgs/icon-192.png"  # 192x192 PNG
-  icon512 = "/imgs/icon-512.png"  # 512x512 PNG
-  
-  [params.stats]
-    posts = 100
-    categories = 10
-    tags = 50
-  
-  [params.rss]
-    fullContent = true  # RSS 输出完整内容
-  
-  [params.social]
-    github = "https://github.com/daemon365"
-    email = "your-email@example.com"
+每个 P 都有一个本地运行队列。
 ```
 
-### 创建内容
+- **系列与推荐**　同一系列使用相同的名称，按阅读顺序为每篇文章设置不同的数字 `seriesOrder`。独立文章可以省略这两个字段。示例按系列、标签和分类设置由高到低的推荐权重，也允许推荐更新的文章。
+- **文章目录**　主题默认显示目录，示例配置收录二至四级标题。在电脑和手机上，点击悬浮的目录按钮即可展开目录，选择标题可跳转到对应章节。给单篇文章设置 `showToc: false` 可以隐藏目录。
+- **文章信息**　更新正文时可填写 `lastmod`。用 `image` 指定分享图片，或在站点配置中用 `params.defaultImage` 设置默认图片。主题会输出规范网址、Open Graph、Twitter Card 和 JSON-LD 元数据。可用 `noindex: true` 告知搜索引擎无需索引该页面。
 
-#### 创建文章
+### 导航和归档
 
-```bash
-hugo new post/my-first-post.md
-```
-
-文章前置元数据示例：
+页头依次显示首页、关于、归档、分类、标签和搜索。从归档页可以进入系列索引 `/series/`。创建 `content/about.md` 可添加关于页。要按年份展示文章，请创建 `content/archives.md` 并写入以下内容。
 
 ```yaml
 ---
-title: "My First Post"
-date: 2024-12-22T00:00:00+08:00
-categories: ["tech"]
-tags: ["hugo", "blog"]
----
-
-Your content here...
-
-<!--more-->
-
-More content...
-```
-
-#### 创建关于页面
-
-```bash
-hugo new about.md
-```
-
-#### 创建归档页面
-
-创建 `content/archives.md`：
-
-```yaml
----
-title: "Archives"
+title: "归档"
 layout: "archives"
 ---
 ```
 
-### 运行
+在站点根目录运行 `hugo server -D` 预览草稿。运行 `hugo --minify` 后，可发布的站点会生成到 `public/` 目录。
 
-```bash
-hugo server -D
-```
+## 图片
 
-访问 `http://localhost:1313` 查看你的站点。
-
-## 📝 内容组织
-
-### 目录结构
-
-```
-content/
-├── about.md              # 关于页面
-├── archives.md           # 归档页面
-└── post/                 # 博客文章
-    ├── go/
-    │   ├── go-basics.md
-    │   └── go-advanced.md
-    └── web/
-        └── web-dev.md
-```
-
-### Front Matter
-
-必需字段：
+将图片放在 `static/images/` 下，用 Markdown 引用，例如 `![本地运行队列和全局运行队列](/images/queues.png)`。主题为 Markdown 图片启用懒加载。要在构建时生成适配不同屏幕的图片，请将以下挂载配置合并到站点配置，同时保留原有的资源挂载。
 
 ```yaml
----
-title: "文章标题"
-date: 2024-12-22T00:00:00+08:00
----
+module:
+  mounts:
+    - source: assets
+      target: assets
+    - source: static/images
+      target: assets/images
 ```
 
-可选字段：
+第二条挂载让 Hugo 能处理图片，同时保留原图网址。对于宽度超过 1200 像素的 JPEG、PNG 和 WebP，主题会生成 800 像素宽的 WebP。原图宽度超过 1600 像素时，还会生成 1600 像素宽的版本。浏览器根据 `srcset` 选择图片，读者可点击查看原图。GIF 保留原格式。
+
+## 阅读与搜索
+
+- 在代码块的起始行标明语言即可启用语法高亮。示例使用 Hugo 的 `monokailight` 配色，保留默认的行内样式。
+- 在 `outputs.home` 中保留 `JSON`，让 Hugo 生成搜索索引 `/index.json`。按 **Ctrl+K** 或 **⌘K** 打开搜索，至少输入两个字符。搜索优先匹配标题，其次是标签和分类，最后是正文。用上下方向键选择结果，按 **Enter** 打开，按 **Esc** 关闭搜索。
+- 在 `outputs.home` 中保留 `RSS`，生成全站订阅源 `/index.xml`。示例配置将每个订阅源限制为 20 条。将 `params.rss.fullContent` 设为 `false` 可只输出摘要。标签和分类也有独立订阅源，例如 `/tags/go/index.xml` 和 `/categories/go/index.xml`。
+- 在支持 Service Worker 的浏览器中，站点优先访问网络，缓存静态资源。离线时若无法打开页面，浏览器会显示离线提示页。文章正文不会整站缓存。
+
+## 可选功能
+
+在单篇文章中设置 `math: true`，或在站点配置中设置 `params.math: true`，可启用 [KaTeX](https://katex.org/)。行内公式和块级公式的写法见[公式示例](exampleSite/content/post/math-example.md)。
+
+若希望通过 GitHub Issues 收集评论，请为目标仓库安装 [Utterances](https://utteranc.es/)，再将以下字段合并到已有的 `params` 中并替换仓库名。
 
 ```yaml
----
-categories: ["分类名"]
-tags: ["标签1", "标签2"]
-description: "文章描述"
----
+params:
+  comments:
+    enable: true
+    active: "utterances"
+  utterances:
+    repo: "owner/repository"
+    issueTerm: "pathname"
+    label: "comments"
+    theme: "preferred-color-scheme"
 ```
 
-## 🎨 自定义
+## 自定义与贡献
 
-### 颜色
+要调整字体或配色，请将 [variables.css](static/css/components/variables.css) 复制到站点同名路径，再修改其中的 CSS 变量。要覆盖某个模板，也可将它复制到站点 `layouts/` 下相同的相对路径。
 
-在 `static/css/main.css` 中修改 CSS 变量：
+可通过 [GitHub Issues](https://github.com/daemon365/hugo-theme-daemon/issues) 反馈问题。提交拉取请求前，请在电脑和手机上检查示例站。
 
-```css
-:root {
-    --color-accent: #007aff;        /* 主题色 */
-    --color-bg: #ffffff;            /* 背景色 */
-    --color-text: #1d1d1f;          /* 文字颜色 */
-    /* ... 更多变量 */
-}
-```
-
-### 字体
-
-主题使用系统字体栈，获得最佳性能和本地化支持：
-
-```css
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, 
-             "Helvetica Neue", Arial, sans-serif;
-```
-
-如需使用自定义字体，可以在 `layouts/partials/head.html` 中添加字体引入。
-
-推荐使用 SF Pro 字体（如果可用）以获得最佳 Apple 风格体验。
-
-### 添加自定义 CSS
-
-创建 `static/css/custom.css` 并在 `layouts/partials/head.html` 中引入：
-
-```html
-<link rel="stylesheet" href="{{ "css/custom.css" | relURL }}">
-```
-
-### 添加自定义 JavaScript
-
-创建 `static/js/custom.js` 并在 `layouts/partials/footer.html` 中引入：
-
-```html
-<script src="{{ "js/custom.js" | relURL }}"></script>
-```
-
-## 📡 RSS Feed
-
-主题支持完整的 RSS 订阅功能，包含文章全文、分类和标签。
-
-### 配置
-
-在 `hugo.toml` 中启用 RSS：
-
-```toml
-[outputs]
-  home = ["HTML", "RSS", "JSON"]
-
-[params.rss]
-  fullContent = true  # 输出完整内容，false 则只输出摘要
-```
-
-### RSS 地址
-
-- 全站 RSS：`/index.xml`
-- 分类 RSS：`/categories/分类名/index.xml`
-- 标签 RSS：`/tags/标签名/index.xml`
-
-订阅链接已添加到导航栏，点击 RSS 图标即可访问。
-
-## 📱 PWA Support
-
-主题支持渐进式 Web 应用（PWA），可以安装到桌面并支持离线访问。
-
-### 功能特性
-
-- ✅ 可安装到桌面（iOS、Android、桌面浏览器）
-- ✅ 离线访问支持
-- ✅ 自动缓存静态资源
-- ✅ 优雅的离线提示页面
-- ✅ 后台自动更新缓存
-
-### 配置
-
-在 `hugo.toml` 中添加 PWA 图标：
-
-```toml
-[params]
-  icon192 = "/imgs/icon-192.png"  # 192x192 PNG 图标
-  icon512 = "/imgs/icon-512.png"  # 512x512 PNG 图标
-```
-
-### 图标要求
-
-准备两个尺寸的 PNG 图标：
-- **192x192** - 用于移动设备和小图标
-- **512x512** - 用于高分辨率设备和启动画面
-
-将图标放置在 `static/imgs/` 目录。
-
-### Service Worker
-
-Service Worker 会自动注册，缓存策略：
-- **静态资源**（CSS、JS）：优先使用缓存，后台更新
-- **HTML 页面**：网络优先，失败时使用缓存
-- **离线时**：显示优雅的离线提示页面
-
-### 安装应用
-
-用户可以通过以下方式安装：
-- **桌面浏览器**：点击地址栏的安装图标
-- **移动浏览器**：使用"添加到主屏幕"功能
-- **iOS Safari**：点击分享按钮 → 添加到主屏幕
-
-## 🔍 Search
-
-Search functionality based on local JSON index with fuzzy search support.
-
-### Keyboard Shortcuts
-
-- `Cmd/Ctrl + K` - Open search
-- `Escape` - Close search
-
-### Configuration
-
-Enable JSON output in `hugo.toml`:
-
-```toml
-[outputs]
-  home = ["HTML", "RSS", "JSON"]
-```
-
-## ➗ Math Rendering
-
-Theme supports KaTeX for rendering mathematical formulas.
-
-### Enable Math
-
-Enable globally in `hugo.toml`:
-
-```toml
-[params]
-  math = true
-```
-
-Or enable per page in front matter:
-
-```yaml
----
-title: "Math Example"
-math: true
----
-```
-
-### Usage
-
-Inline math: `$E = mc^2$`
-
-Block math:
-```
-$$
-\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
-$$
-```
-
-## 💬 Comments
-
-Theme supports Utterances (GitHub Issues-based comments).
-
-### Configuration
-
-```toml
-[params.comments]
-  enable = true
-  active = "utterances"
-
-[params.utterances]
-  repo = "daemon365/your-repo"
-  issueTerm = "pathname"
-  label = "comments"
-  theme = "preferred-color-scheme"
-```
-
-## 📊 Statistics
-
-Busuanzi visitor counter integration.
-
-### Configuration
-
-```toml
-[params.analytics]
-  [params.analytics.busuanzi]
-    enable = true
-```
-
-## 🌍 Multi-language
-
-Theme supports multiple languages via Hugo's i18n system.
-
-### Configuration
-
-```toml
-defaultContentLanguage = "en"
-
-[languages]
-  [languages.en]
-    languageName = "English"
-    weight = 1
-  [languages.zh-cn]
-    languageName = "简体中文"
-    weight = 2
-```
-
-Supported languages:
-- English (en)
-- Simplified Chinese (zh-cn)
-
-## 🔎 SEO
-
-Theme includes comprehensive SEO optimization:
-
-- Open Graph meta tags
-- Twitter Card support
-- JSON-LD structured data
-- Canonical URLs
-- XML sitemap
-
-### Configuration
-
-```toml
-[params]
-  description = "Your site description"
-  keywords = ["blog", "hugo"]
-  defaultImage = "/images/og-image.png"
-  
-  [params.social]
-    twitter = "yourusername"
-```
-
-### Per-page SEO
-
-```yaml
----
-title: "Page Title"
-description: "Page description for SEO"
-image: "/images/page-image.png"
-keywords: ["keyword1", "keyword2"]
-noindex: false  # Set true to exclude from search engines
----
-```
-
-## 📦 Dependencies
-
-Theme uses vanilla JavaScript with no external dependencies.
-
-Optional CDN resources:
-- **KaTeX** (v0.16.9) - Math rendering
-- **Busuanzi** - Visitor statistics
-- **Utterances** - GitHub-based comments
-
-## 🛠️ Development
-
-### Local Development
-
-```bash
-# 克隆仓库
-git clone https://github.com/daemon365/hugo-theme-daemon.git
-cd hugo-theme-daemon
-
-# 进入示例站点
-cd exampleSite
-
-# 启动 Hugo 服务器
-hugo server --themesDir ../.. -D
-```
-
-### 构建
-
-```bash
-hugo --minify
-```
-
-## 📋 Roadmap
-
-- [x] Apple design aesthetics
-- [x] Table of contents panel with auto-numbering
-- [x] Modular CSS/JS architecture
-- [x] Search functionality
-- [x] Comments system (Utterances)
-- [x] Site statistics (Busuanzi)
-- [x] Reading progress bar
-- [x] Math rendering (KaTeX)
-- [x] Multi-language support
-- [x] SEO optimization
-- [x] RSS feed with full content
-- [x] PWA support with offline mode
-- [ ] Dark mode toggle
-- [ ] More social icons
-- [ ] RSS reader integration
-
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Design inspiration from [Apple](https://www.apple.com/)
-- Built with [Hugo](https://gohugo.io/) static site generator
-- Icons from [Feather Icons](https://feathericons.com/)
-- Math rendering by [KaTeX](https://katex.org/)
-
-## 📮 Contact
-
-For issues or suggestions:
-
-- Open an Issue
-- Submit a Pull Request
-- Contact: your-email@example.com
-
----
-
-⭐ If this theme helps you, please give it a Star!
-
-Made with ❤️ by [daemon365](https://github.com/daemon365)
+[MIT 许可证](LICENSE) · 图标基于 [Feather](https://feathericons.com/)。

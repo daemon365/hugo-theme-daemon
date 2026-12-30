@@ -75,6 +75,18 @@ other = "输入 2 个或更多字符开始搜索"
 [searchNoResults]
 other = "没有找到结果"
 
+[searchLoading]
+other = "正在加载搜索索引…"
+
+[searchError]
+other = "搜索索引加载失败，请重试。"
+
+[searchRetry]
+other = "重新加载"
+
+[searchCount]
+other = "匹配文章数"
+
 [searchResults]
 one = "{{ .Count }} 个结果"
 other = "{{ .Count }} 个结果"
@@ -250,3 +262,8 @@ other = "按分类浏览"
 
 [findByTag]
 other = "按标签查找文章"
+
+[series]
+other = "系列"
+[seriesReading]
+other = "系列阅读"

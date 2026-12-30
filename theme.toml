@@ -1,11 +1,10 @@
 name = "Daemon"
 license = "MIT"
-licenselink = "https://github.com/daemon365/hugo-theme-daemon/blob/main/LICENSE"
-description = "A minimalist Hugo theme with Apple design style - clean, elegant, and beautiful"
+licenselink = "https://github.com/daemon365/hugo-theme-daemon/blob/master/LICENSE"
+description = "A Hugo theme for technical blogs with ordered series, full-text search and responsive images."
 homepage = "https://github.com/daemon365/hugo-theme-daemon"
-tags = ["blog", "minimalist", "clean", "apple", "modern", "responsive"]
-features = ["responsive", "search", "toc", "syntax-highlighting", "dark-mode-optional"]
-min_version = "0.112.0"
+tags = ["blog", "minimalist", "technical", "responsive"]
+features = ["search", "toc", "syntax-highlighting", "series", "related-content", "rss", "i18n"]
 
 [author]
   name = "daemon365"

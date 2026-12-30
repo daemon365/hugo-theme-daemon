@@ -1,4 +1,6 @@
 ---
+series: ["Go 运行时"]
+seriesOrder: 3
 title: "Go Channel 原理"
 date: 2024-12-22T00:00:00+08:00
 categories: ["go"]

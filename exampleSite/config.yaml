@@ -1,6 +1,7 @@
 baseURL: "http://localhost:1313/"
 languageCode: "zh-cn"
-defaultContentLanguage: "en"
+defaultContentLanguage: "zh-cn"
+hasCJKLanguage: true
 title: "Daemon"
 theme: "hugo-theme-daemon"
 
@@ -40,6 +41,23 @@ permalinks: {}
 taxonomies:
   tag: "tags"
   category: "categories"
+  series: "series"
+
+services:
+  rss:
+    limit: 20
+
+related:
+  includeNewer: true
+  threshold: 30
+  toLower: true
+  indices:
+    - name: series
+      weight: 140
+    - name: tags
+      weight: 100
+    - name: categories
+      weight: 45
 
 # Site parameters
 params:

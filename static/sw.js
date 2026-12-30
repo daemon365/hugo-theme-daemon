@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const CACHE_NAME = `daemon-cache-${CACHE_VERSION}`;
 const BASE = self.registration.scope;
 const OFFLINE_URL = new URL('offline.html', BASE).href;
@@ -25,7 +25,7 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
+                    if (cacheName.startsWith('daemon-cache-') && cacheName !== CACHE_NAME) {
                         console.log('Deleting old cache:', cacheName);
                         return caches.delete(cacheName);
                     }
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 
                 // 只缓存静态资源（CSS、JS、图片等）
                 const url = new URL(event.request.url);
-                if (url.pathname.match(/\.(css|js|png|jpg|jpeg|gif|svg|woff|woff2|ttf)$/i)) {
+                if (url.pathname.match(/\.(css|js|png|webp|jpg|jpeg|gif|svg|woff|woff2|ttf)$/i)) {
                     const responseToCache = response.clone();
                     caches.open(CACHE_NAME)
                         .then((cache) => {

@@ -2,16 +2,22 @@
     <div class="search-modal-backdrop"></div>
     <div class="search-modal-content">
         <div class="search-modal-header">
-            <input type="text" class="search-input" id="searchInput" placeholder="{{ i18n "searchPlaceholder" }}">
-            <button class="search-close" aria-label="{{ i18n "close" }}">
+            <input type="text" class="search-input" id="searchInput" autocomplete="off" aria-controls="searchResults"
+                   aria-label="{{ i18n "search" }}" size="1" placeholder="{{ i18n "searchPlaceholder" }}">
+            <button type="button" class="search-close" aria-label="{{ i18n "close" }}">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
                     <line x1="6" y1="6" x2="18" y2="18"></line>
                 </svg>
             </button>
         </div>
-        <div class="search-results" id="searchResults" data-no-results="{{ i18n "searchNoResults" }}">
-            <p class="search-hint">{{ i18n "searchHint" }}</p>
+        <div class="search-results" id="searchResults"
+             data-hint="{{ i18n "searchHint" }}" data-loading="{{ i18n "searchLoading" }}"
+             data-error="{{ i18n "searchError" }}" data-no-results="{{ i18n "searchNoResults" }}"
+             data-count="{{ i18n "searchCount" }}">
+            <p class="search-hint" role="status"></p>
+            <button type="button" class="search-retry" hidden>{{ i18n "searchRetry" }}</button>
+            <div class="search-list" role="region"></div>
         </div>
     </div>
 </div>
