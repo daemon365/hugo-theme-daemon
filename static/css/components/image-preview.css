@@ -10,6 +10,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     opacity: 0;
     transition: opacity 0.3s ease;
     cursor: zoom-out;
@@ -37,10 +38,26 @@
     cursor: default;
 }
 
+.image-preview-overlay.zoom-enabled img {
+    touch-action: none;
+    user-select: none;
+    cursor: zoom-in;
+}
+
+.image-preview-overlay.zoomed img {
+    cursor: grab;
+}
+
+.image-preview-overlay.zoomed img:active {
+    cursor: grabbing;
+}
+
 .image-preview-close {
     position: absolute;
-    top: -50px;
+    top: max(-50px, calc(50% - 50vh + 8px));
+    top: max(-50px, calc(50% - 50dvh + 8px));
     right: 0;
+    z-index: 1;
     width: 40px;
     height: 40px;
     background: rgba(255, 255, 255, 0.1);
@@ -57,4 +74,8 @@
 .image-preview-close:hover {
     background: rgba(255, 255, 255, 0.2);
     transform: scale(1.1);
+}
+
+.image-preview-overlay.zoomed .image-preview-close {
+    background: rgba(0, 0, 0, 0.6);
 }

@@ -11,6 +11,7 @@
     })).filter(section => section.heading);
     if (!sections.length) return;
 
+    const position = panel.querySelector('.toc-position');
     const header = document.querySelector('.site-header');
     let current;
     let offset;
@@ -30,24 +31,14 @@
         panel.classList.toggle('active', open);
         button.classList.toggle('active', open);
         button.setAttribute('aria-expanded', String(open));
-        if (open && getComputedStyle(panel).visibility === 'visible') focusCurrent();
-    }
-
-    function focusCurrent() {
-        revealCurrent();
-        current.focus({preventScroll: true});
-    }
-
-    // Wait until the opening animation has made the link focusable.
-    panel.addEventListener('transitionend', event => {
-        if (event.target === panel && event.propertyName === 'visibility' &&
-            panel.classList.contains('active') && document.activeElement === button) {
-            focusCurrent();
+        panel.inert = !open;
+        if (open) {
+            revealCurrent();
+            current.focus({preventScroll: true});
         }
-    });
+    }
+
     button.classList.add('visible');
-    button.setAttribute('aria-controls', panel.id);
-    button.setAttribute('aria-expanded', 'false');
     button.addEventListener('click', () => setOpen(!panel.classList.contains('active')));
     function closePanel() {
         setOpen(false);
@@ -56,13 +47,16 @@
     panel.querySelector('#tocClose').addEventListener('click', closePanel);
     button.addEventListener('keydown', event => {
         if (event.key === 'Escape') closePanel();
-        if (button.tagName !== 'BUTTON' && (event.key === 'Enter' || event.key === ' ')) {
-            event.preventDefault();
-            button.click();
-        }
     });
     panel.addEventListener('keydown', event => {
         if (event.key === 'Escape') closePanel();
+        const index = links.indexOf(event.target);
+        if (index < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
+        const targets = {ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: links.length - 1};
+        if (Object.hasOwn(targets, event.key)) {
+            event.preventDefault();
+            links[targets[event.key]]?.focus();
+        }
     });
     nav.addEventListener('click', event => {
         // Preserve native fragment links, including history and the URL hash.
@@ -86,14 +80,16 @@
             if (sections[middle].heading.getBoundingClientRect().top <= offset) start = middle + 1;
             else end = middle;
         }
-        const next = sections[Math.max(0, start - 1)].link;
+        const index = Math.max(0, start - 1);
+        const next = sections[index].link;
         if (current === next) return;
         current?.classList.remove('active');
         current?.removeAttribute('aria-current');
         current = next;
+        position.textContent = (index + 1) + ' / ' + sections.length;
         current.classList.add('active');
         current.setAttribute('aria-current', 'location');
-        if (panel.classList.contains('active') && !nav.contains(document.activeElement)) revealCurrent();
+        if (panel.classList.contains('active') && !nav.querySelector(':focus-visible')) revealCurrent();
     }
 
     function measure() {

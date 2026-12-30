@@ -1,16 +1,20 @@
 {{ define "main" }}
+{{ $posts := where site.RegularPages "Type" "in" (slice "post" "posts") }}
 <div class="archives-container">
     <div class="container">
         <header class="page-header">
             <h1 class="page-title">{{ i18n "archives" }}</h1>
-            <p class="archives-count"><strong>{{ len (where .Site.RegularPages "Type" "post") }}</strong> {{ i18n "postsTotal" }}</p>
+            <p class="archives-count"><strong>{{ len $posts }}</strong> {{ i18n "postsTotal" }}</p>
             {{ with site.GetPage "/series" }}
             {{ if .Pages }}<a href="{{ .RelPermalink }}">{{ i18n "seriesReading" }}</a>{{ end }}
             {{ end }}
         </header>
         
+        {{ partial "reading-library.html" . }}
+        {{ partial "learning.html" . }}
+        {{ if ne site.Params.features.graph false }}{{ partial "graph.html" . }}{{ end }}
         <div class="archives-list">
-            {{ range (where .Site.RegularPages "Type" "post").GroupByDate "2006" }}
+            {{ range $posts.GroupByDate "2006" }}
             <section class="archive-year">
                 <h2 class="year-title">{{ .Key }}</h2>
                 <div class="archive-posts">

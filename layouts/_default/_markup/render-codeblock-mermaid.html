@@ -1,0 +1,3 @@
+{{- $enabled := ne site.Params.features.mermaid false -}}
+{{- if $enabled }}{{ .Page.Store.Set "hasMermaid" true }}{{ end -}}
+<pre{{ if $enabled }} class="mermaid-source"{{ end }}><code class="language-mermaid">{{ .Inner }}</code></pre>

@@ -1,0 +1,27 @@
+{{- /* Resolve actual article links only. Keep related topics separate from citations. */ -}}
+{{- $posts := where site.RegularPages "Type" "in" (slice "post" "posts") -}}
+{{- $hosts := (site.Params.canonicalHosts | default slice) | append (urls.Parse site.BaseURL).Host -}}
+{{- $index := newScratch -}}
+{{- $index.Set "incoming" dict -}}
+{{- $index.Set "outgoing" dict -}}
+{{- range $posts -}}
+    {{- $index.SetInMap "pages" (path.Clean (urls.Parse .RelPermalink).Path) . -}}
+{{- end -}}
+{{- range $post := $posts -}}
+    {{- $base := urls.Parse $post.Permalink -}}
+    {{- $out := slice -}}
+    {{- range findRESubmatch "(?i)<a\\s[^>]*?\\bhref=[\"']([^\"']+)[\"']" $post.Content -}}
+        {{- $parsed := try (urls.Parse (htmlUnescape (index . 1))) -}}
+        {{- if $parsed.Err }}{{ continue }}{{ end -}}
+        {{- $url := $base.ResolveReference $parsed.Value -}}
+        {{- if not (in $hosts $url.Host) }}{{ continue }}{{ end -}}
+        {{- with index ($index.Get "pages") (path.Clean $url.Path) -}}
+            {{- if or (eq $post.RelPermalink .RelPermalink) (in $out .RelPermalink) }}{{ continue }}{{ end -}}
+            {{- $out = $out | append .RelPermalink -}}
+            {{- $in := index ($index.Get "incoming") .RelPermalink | default slice -}}
+            {{- $index.SetInMap "incoming" .RelPermalink ($in | append $post) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $index.SetInMap "outgoing" $post.RelPermalink $out -}}
+{{- end -}}
+{{- return (dict "inbound" ($index.Get "incoming") "outbound" ($index.Get "outgoing")) -}}

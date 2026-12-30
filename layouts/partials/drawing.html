@@ -1,0 +1,6 @@
+{{- /* Only publish referenced scenes. Omit elements removed in the editor. */ -}}
+{{- $resource := resources.Get . -}}
+{{- $scene := transform.Unmarshal (dict "format" "json") $resource.Content -}}
+{{- $visible := where $scene.elements "isDeleted" "ne" true -}}
+{{- $clean := merge $scene (dict "elements" $visible) -}}
+{{- return resources.FromString . (jsonify $clean) -}}

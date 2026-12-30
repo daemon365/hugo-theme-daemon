@@ -1,0 +1,122 @@
+.reading-library {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.reading-library details {
+    scroll-margin-top: calc(var(--header-height) + var(--spacing-md));
+    border-bottom: 1px solid var(--color-border-light);
+    padding-block: var(--spacing-sm);
+}
+
+.reading-library summary {
+    cursor: pointer;
+    color: var(--color-text);
+    padding-block: var(--spacing-xs);
+}
+
+.reading-library p {
+    margin: var(--spacing-sm) 0;
+}
+
+.reading-library li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 0;
+}
+
+.reading-library li a {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+}
+
+.reading-library li a:hover,
+.reading-library summary:hover {
+    color: var(--color-accent);
+}
+
+.reading-library li span {
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.reading-library button, .reading-notice button, .section-link {
+    font: inherit;
+    color: var(--color-accent);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding-block: var(--spacing-xs);
+}
+
+.reading-library button:hover, .reading-notice button:hover {
+    color: var(--color-accent-hover);
+}
+
+/* Use the existing gutter so long headings keep their original line breaks. */
+.post-body .linkable-heading {
+    position: relative;
+}
+
+.section-link {
+    position: absolute;
+    right: 100%;
+    top: 0;
+    width: var(--spacing-lg);
+    height: 1.25em;
+    padding: 0;
+    opacity: 0;
+}
+
+.section-link::before { content: "#"; font-size: 0.7em; }
+.linkable-heading:hover .section-link, .section-link:focus-visible { opacity: 1; }
+
+@media (max-width: 480px) {
+    .section-link { width: var(--spacing-md); }
+}
+@media (hover: none) {
+    .section-link { opacity: 0.7; }
+}
+
+.reading-notice {
+    position: fixed;
+    left: 50%;
+    bottom: var(--spacing-lg);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 10rem);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+    box-shadow: var(--shadow-md);
+    font-size: var(--font-size-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    z-index: 1001;
+}
+.reading-notice button { margin-left: var(--spacing-sm); }
+@media print {
+    .reading-library, .section-link, .reading-notice { display: none; }
+}
+
+.reading-library #learning details {
+    margin-inline-start: var(--spacing-md);
+    border: 0;
+}
+
+.reading-library #learning ol {
+    counter-reset: lesson;
+}
+
+.reading-library #learning li::before {
+    counter-increment: lesson;
+    content: counter(lesson) ".";
+}
+
+.reading-library #recent time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

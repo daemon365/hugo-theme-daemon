@@ -1,7 +1,8 @@
 {{ define "main" }}
+{{ $article := in (slice "post" "posts") .Type }}
 <div class="post-container">
     <div class="container">
-        <article class="post-content">
+        <article class="post-content"{{ if $article }} data-post{{ end }}>
             <header class="post-header">
                 <h1 class="post-title">{{ .Title }}</h1>
                 
@@ -47,6 +48,7 @@
                         {{ .WordCount }} {{ i18n "words" }}
                     </span>
                     {{ end }}
+                    {{ if $article }}{{ partial "post-tools.html" . }}{{ end }}
                 </div>
                 
                 {{ with .Params.tags }}
@@ -69,6 +71,7 @@
             </div>
             
             <footer class="post-footer">
+                {{ if $article }}{{ partial "post-resources.html" . }}{{ end }}
                 {{ $previous := .PrevInSection }}
                 {{ $next := .NextInSection }}
                 {{ $series := index (.GetTerms "series") 0 }}
@@ -120,9 +123,19 @@
                     {{ end }}
                 </nav>
                 
-                {{ if in (slice "post" "posts") .Type }}
+                {{ if $article }}
                     {{ $posts := where site.RegularPages "Type" "in" (slice "post" "posts") }}
                     {{ $related := $posts.Related . }}
+                    {{ if ne site.Params.features.backlinks false }}
+                        {{ $connections := partialCached "connections.html" site site.Language.Lang }}
+                        {{ with index $connections.inbound .RelPermalink }}
+                        {{ range . }}{{ $related = where $related "RelPermalink" "ne" .RelPermalink }}{{ end }}
+                        <section class="archives-list backlinks">
+                            <h3>{{ cond (hasPrefix site.Language.Lang "zh") "引用本文的文章" "Posts linking here" }}</h3>
+                            {{ partial "article-links.html" . }}
+                        </section>
+                        {{ end }}
+                    {{ end }}
                     {{ with $previous }}{{ $related = where $related "RelPermalink" "ne" .RelPermalink }}{{ end }}
                     {{ with $next }}{{ $related = where $related "RelPermalink" "ne" .RelPermalink }}{{ end }}
                     {{ with first 3 $related }}
@@ -157,17 +170,18 @@
 
 {{ if and (ne .Params.showToc false) (in .TableOfContents "<a ") }}
 <!-- Floating TOC Button -->
-<div class="toc-float-button" id="tocButton" role="button" tabindex="0" aria-label="{{ i18n "tableOfContents" }}">
+<button class="toc-float-button" id="tocButton" type="button" aria-controls="tocPanel" aria-expanded="false" aria-label="{{ i18n "tableOfContents" }}">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
     </svg>
-</div>
+</button>
 
 <!-- TOC Panel -->
-<div class="toc-panel" id="tocPanel">
+<aside class="toc-panel" id="tocPanel" aria-labelledby="tocTitle" inert>
     <div class="toc-panel-header">
-        <h3 class="toc-panel-title">{{ i18n "tableOfContents" }}</h3>
+        <h3 class="toc-panel-title" id="tocTitle">{{ i18n "tableOfContents" }}</h3>
+        <span class="toc-position" aria-hidden="true"></span>
         <button class="toc-panel-close" id="tocClose" aria-label="{{ i18n "close" }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -178,6 +192,12 @@
     <div class="toc-panel-nav">
         {{ .TableOfContents }}
     </div>
-</div>
+</aside>
 {{ end }}
+{{ end }}
+
+{{ define "scripts" }}
+    {{ if .Store.Get "hasMermaid" }}
+    <script src="{{ "js/components/mermaid.js" | relURL }}"></script>
+    {{ end }}
 {{ end }}

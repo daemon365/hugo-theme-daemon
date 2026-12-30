@@ -1,0 +1,16 @@
+{{- $connections := partialCached "connections.html" site site.Language.Lang -}}
+{{- $nodes := slice -}}
+{{- range where site.RegularPages "Type" "in" (slice "post" "posts") -}}
+    {{- $nodes = $nodes | append (dict "title" .Title "url" .RelPermalink
+        "links" (index $connections.outbound .RelPermalink)
+        "tags" .Params.tags "series" .Params.series) -}}
+{{- end -}}
+{{- with $nodes }}
+<div class="reading-library">
+    <details id="graph">
+        <summary>{{ cond (hasPrefix site.Language.Lang "zh") "知识图谱" "Knowledge graph" }}</summary>
+        <div class="post-graph"></div>
+        <script type="application/json" id="graphData">{{ . | jsonify | safeJS }}</script>
+    </details>
+</div>
+{{- end }}

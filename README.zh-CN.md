@@ -6,6 +6,8 @@ Daemon 是面向技术博客的 [Hugo](https://gohugo.io/) 主题，支持按阅
 
 已使用 **Hugo Extended 0.154.5** 验证构建，无需安装 Node.js。
 
+[阅读、代码与归档的 24 个开关](FEATURES.zh-CN.md) · [代码与图表示例](exampleSite/content/post/code-tools.md) · [浏览器测试](tests/README.md)
+
 ## 预览示例站
 
 在主题仓库根目录运行以下命令。

@@ -1,9 +1,20 @@
+{{- $zh := hasPrefix site.Language.Lang "zh" -}}
+{{- $filters := cond $zh "筛选" "Filters" -}}
 <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="{{ i18n "search" }}">
     <div class="search-modal-backdrop"></div>
     <div class="search-modal-content">
         <div class="search-modal-header">
             <input type="text" class="search-input" id="searchInput" autocomplete="off" aria-controls="searchResults"
-                   aria-label="{{ i18n "search" }}" size="1" placeholder="{{ i18n "searchPlaceholder" }}">
+                   aria-label="{{ i18n "search" }}" size="1" maxlength="200" placeholder="{{ i18n "searchPlaceholder" }}">
+            {{ if ne site.Params.features.filters false }}
+            <button type="button" class="search-filter-toggle" aria-expanded="false" aria-controls="searchFilters"
+                    aria-label="{{ $filters }}" title="{{ $filters }}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M3 6h18M6 12h12M10 18h4"/>
+                </svg>
+                <span>{{ $filters }}</span>
+            </button>
+            {{ end }}
             <button type="button" class="search-close" aria-label="{{ i18n "close" }}">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -11,6 +22,14 @@
                 </svg>
             </button>
         </div>
+        {{ if ne site.Params.features.filters false }}
+        <fieldset id="searchFilters" class="search-filters" aria-label="{{ $filters }}" hidden disabled>
+            <select name="categories" aria-label="{{ i18n "categories" }}"><option value="">{{ i18n "allCategories" }}</option></select>
+            <select name="tags" aria-label="{{ i18n "tags" }}"><option value="">{{ i18n "allTags" }}</option></select>
+            <select name="year" aria-label="{{ cond $zh "年份" "Year" }}"><option value="">{{ cond $zh "全部年份" "All years" }}</option></select>
+            <button type="button" class="search-filter-clear">{{ cond $zh "重置" "Reset" }}</button>
+        </fieldset>
+        {{ end }}
         <div class="search-results" id="searchResults"
              data-hint="{{ i18n "searchHint" }}" data-loading="{{ i18n "searchLoading" }}"
              data-error="{{ i18n "searchError" }}" data-no-results="{{ i18n "searchNoResults" }}"

@@ -1,0 +1,6 @@
+{{- $title := .Get "title" -}}
+{{- if not $title }}{{ errorf "code-tab requires a title at %s" .Position }}{{ end -}}
+<div class="code-panel">
+    <strong class="code-tab-title">{{ $title }}</strong>
+    {{ .Page.RenderString (dict "display" "block") (strings.TrimSpace .Inner) }}
+</div>

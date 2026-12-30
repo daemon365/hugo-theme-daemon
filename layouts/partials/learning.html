@@ -1,0 +1,69 @@
+{{- $zh := hasPrefix (lower site.Language.Lang) "zh" -}}
+{{- $routes := site.Data.learning -}}
+{{- $series := site.GetPage "/series" -}}
+{{- $learning := and (ne site.Params.features.learning false) (or $routes (and $series $series.Pages)) -}}
+{{- $recent := slice -}}
+{{- if ne site.Params.features.recent false -}}
+    {{- $posts := where site.RegularPages "Type" "in" (slice "post" "posts") -}}
+    {{- range $posts.ByLastmod.Reverse -}}
+        {{- if and (not .Date.IsZero) (gt (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) -}}
+            {{- $recent = $recent | append . -}}
+            {{- if eq (len $recent) 10 }}{{ break }}{{ end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if or $learning $recent }}
+<div class="reading-library">
+    {{- if $learning }}
+    <details id="learning">
+        <summary>{{ cond $zh "学习路线" "Learning paths" }}</summary>
+        {{- with $routes }}
+            {{- range . }}
+            <details>
+                <summary>{{ .title }}{{ with .level }} · {{ . }}{{ end }}</summary>
+                {{- with .prerequisites }}
+                <p><strong>{{ cond $zh "先修知识" "Prerequisites" }}</strong> · {{ . }}</p>
+                {{- end }}
+                {{- range $i, $stage := .stages }}
+                <p><strong>{{ cond $zh "阶段" "Stage" }} {{ add $i 1 }} · {{ $stage.title }}</strong></p>
+                <ol>
+                    {{- range $stage.posts }}
+                        {{- with site.GetPage . }}
+                        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+                        {{- else }}
+                            {{- warnf "Learning path references unknown page %q" . -}}
+                        {{- end }}
+                    {{- end }}
+                </ol>
+                {{- end }}
+            </details>
+            {{- end }}
+        {{- else }}
+            {{- range $series.Pages.ByTitle }}
+            <details>
+                <summary>{{ .Data.Term }}</summary>
+                <ol>
+                    {{- range .Pages.ByParam "seriesOrder" }}
+                    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+                    {{- end }}
+                </ol>
+            </details>
+            {{- end }}
+        {{- end }}
+    </details>
+    {{- end }}
+    {{- with $recent }}
+    <details id="recent">
+        <summary>{{ cond $zh "最近更新" "Recently updated" }}</summary>
+        <ol>
+            {{- range . }}
+            <li>
+                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "2006-01-02" }}</time>
+            </li>
+            {{- end }}
+        </ol>
+    </details>
+    {{- end }}
+</div>
+{{- end }}

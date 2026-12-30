@@ -143,6 +143,16 @@ The second mount lets Hugo process images while the original files remain at the
 - Keep `RSS` in `outputs.home` for `/index.xml`. The configuration above limits feeds to 20 entries. Set `params.rss.fullContent: false` for summaries. Tag and category feeds are available at paths such as `/tags/go/index.xml` and `/categories/go/index.xml`.
 - On supported browsers the service worker tries the network first, caches static assets and serves an offline notice if navigation fails. It does not store the entire blog for offline reading.
 
+### Article tools and discovery
+
+The article menu supports bookmarks, Markdown export and printing to PDF. Markdown downloads publish the original body, including comments and shortcodes. Review the source before publishing. Browser storage holds bookmarks, history, reading positions and local read counts. The archive uses site-wide counts when supplied in `data/popular.json`, keyed by relative permalink.
+
+Use [code tabs, line highlights, diffs and Mermaid](exampleSite/content/post/code-tools.md) in Markdown. Only articles containing Mermaid diagrams load the pinned script from jsDelivr. Add a `versions` list and GitHub file links under `sources` in post front matter. For editable diagrams, mount `excalidraw/` at `assets/excalidraw` and match each source filename to an image in `/images/`.
+
+The archive groups backlinks and related topics in an interactive graph. It also lists recently edited posts and learning paths. Use `data/learning.yaml` for custom paths, or rely on ordered series.
+
+Each feature defaults to enabled. Set individual keys to `false` under `params.features`. See the [complete configuration reference in Chinese](FEATURES.zh-CN.md) and [browser tests](tests/README.md).
+
 ## Optional features
 
 Enable [KaTeX](https://katex.org/) with `math: true` on a post or `params.math: true` site-wide. See the [math example](exampleSite/content/post/math-example.md) for inline and block formulas.

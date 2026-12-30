@@ -1,0 +1,49 @@
+{{- $zh := hasPrefix (lower site.Language.Lang) "zh" -}}
+{{- $features := site.Params.features -}}
+{{- if or (ne $features.bookmarks false) (ne $features.history false) (ne $features.popular false) }}
+<div class="reading-library">
+    {{- if ne $features.bookmarks false }}
+    <details id="bookmarks">
+        <summary>{{ cond $zh "我的收藏" "Bookmarks" }}</summary>
+        <p>{{ cond $zh "收藏仅保存在当前浏览器。" "Bookmarks are saved in this browser only." }}</p>
+        <ol class="reading-list"></ol>
+    </details>
+    {{- end }}
+    {{- if ne $features.history false }}
+    <details id="history">
+        <summary>{{ cond $zh "阅读历史" "Reading history" }}</summary>
+        <p>{{ cond $zh "仅记录当前浏览器最近阅读的 100 篇文章。" "Only the last 100 articles read in this browser are listed." }}</p>
+        <ol class="reading-list"></ol>
+        <button type="button" hidden>{{ cond $zh "清空阅读历史" "Clear reading history" }}</button>
+    </details>
+    {{- end }}
+    {{- if ne $features.popular false }}
+    <details id="popular">
+        <summary>{{ cond $zh "热门文章" "Popular posts" }}</summary>
+        {{- with site.Data.popular }}
+            {{- $counts := . }}
+            {{- $ranked := slice }}
+            {{- range where site.RegularPages "Type" "in" (slice "post" "posts") }}
+                {{- $count := index $counts .RelPermalink | default 0 | int }}
+                {{- if gt $count 0 }}
+                    {{- $ranked = $ranked | append (dict "page" . "count" $count) }}
+                {{- end }}
+            {{- end }}
+            <p>{{ cond $zh "按站点提供的阅读次数排序。" "Ranked by site-wide read counts supplied by the publisher." }}</p>
+            <ol>
+                {{- range first 10 (sort $ranked "count" "desc") }}
+                <li><a href="{{ .page.RelPermalink }}">{{ .page.Title }}</a>
+                    <span>{{ .count }} {{ cond $zh "次" "reads" }}</span></li>
+                {{- else }}
+                <li>{{ cond $zh "暂无数据" "No data yet" }}</li>
+                {{- end }}
+            </ol>
+        {{- else }}
+            <p>{{ cond $zh "按当前浏览器的阅读次数排序，最多显示 10 篇。" "Top 10 posts by reads in this browser only." }}</p>
+            <ol class="reading-list"></ol>
+            <button type="button" hidden>{{ cond $zh "清空本地阅读次数" "Clear local counts" }}</button>
+        {{- end }}
+    </details>
+    {{- end }}
+</div>
+{{- end }}

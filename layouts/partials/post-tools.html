@@ -1,0 +1,39 @@
+{{- $zh := hasPrefix site.Language.Lang "zh" -}}
+{{- $features := site.Params.features -}}
+{{- if ne $features.versions false }}
+    {{- with .Params.versions }}
+    <span class="post-versions">{{ delimit . " · " }}</span>
+    {{- end }}
+{{- end }}
+{{- $days := 730 -}}
+{{- if isset site.Params "staledays" }}{{ $days = int site.Params.staleDays }}{{ end -}}
+{{- if isset .Params "staledays" }}{{ $days = int .Params.staleDays }}{{ end -}}
+{{- if and (ne $features.stale false) (gt $days 0) (not .Lastmod.IsZero) (.Lastmod.Before (now.AddDate 0 0 (sub 0 $days))) }}
+    <span class="post-age" title="{{ cond $zh "最后更新" "Last updated" }} {{ .Lastmod.Format "2006-01-02" }}">
+        {{ cond $zh "内容可能已过时" "May be outdated" }}
+    </span>
+{{- end }}
+{{- if or (ne $features.bookmarks false) (ne $features.export false) }}
+    {{- $label := cond $zh "文章工具" "Article tools" }}
+    <details class="post-tools">
+        <summary aria-label="{{ $label }}" title="{{ $label }}">
+            <svg class="icon" width="20" height="16" viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
+                <circle cx="4" cy="8" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="16" cy="8" r="1.6"/>
+            </svg>
+        </summary>
+        <div class="post-actions">
+            {{ if ne $features.bookmarks false }}
+            <button id="bookmarkToggle" type="button" aria-pressed="false">{{ cond $zh "收藏文章" "Bookmark" }}</button>
+            {{ with site.GetPage "/archives" }}
+            <a href="{{ .RelPermalink }}#bookmarks">{{ cond $zh "我的收藏" "Bookmarks" }}</a>
+            {{ end }}
+            {{ end }}
+            {{ if ne $features.export false }}
+            {{ $path := path.Join "downloads" site.Language.Lang (strings.TrimPrefix "/" (urls.Parse .RelPermalink).Path) }}
+            {{ $markdown := resources.FromString (printf "%s.md" $path) .RawContent }}
+            <a href="{{ $markdown.RelPermalink }}" download="{{ .File.ContentBaseName }}.md">{{ cond $zh "下载 Markdown" "Save Markdown" }}</a>
+            <button type="button" id="printArticle">{{ cond $zh "打印 / 另存为 PDF" "Print / Save PDF" }}</button>
+            {{ end }}
+        </div>
+    </details>
+{{- end }}

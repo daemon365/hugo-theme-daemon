@@ -1,0 +1,128 @@
+.post-meta > .post-tools {
+    display: block;
+    margin-left: auto;
+    position: relative;
+}
+
+.post-tools summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 1.5em;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+}
+
+.post-tools summary::-webkit-details-marker { display: none; }
+
+.post-actions {
+    position: absolute;
+    top: calc(100% + var(--spacing-xs));
+    right: 0;
+    z-index: 1003;
+    padding: var(--spacing-xs);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+    width: max-content;
+    max-width: calc(100vw - 3rem);
+}
+
+.post-actions :is(a, button) {
+    display: block;
+    text-align: left;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    padding: 0.625rem 0.875rem;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: var(--color-text);
+}
+
+.post-tools summary:hover, .post-tools[open] summary, .post-actions :is(a, button):hover {
+    background: var(--color-bg-secondary);
+    color: var(--color-accent);
+}
+
+.post-actions [aria-pressed="true"] { color: var(--color-accent); }
+.post-versions, .post-age { color: var(--color-text-secondary); overflow-wrap: anywhere; }
+
+.post-resources, #drawingDialog {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.post-resources { margin-bottom: var(--spacing-lg); }
+.post-resources summary { cursor: pointer; }
+.post-resources summary:hover { color: var(--color-accent); }
+
+.excalidraw-source, .github-source {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+    align-items: baseline;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-sm);
+}
+
+.excalidraw-source span { flex: 1; min-width: 0; }
+.github-source { flex-wrap: wrap; }
+.github-source span { color: var(--color-text-secondary); }
+.github-source:hover { background: var(--color-bg-tertiary); }
+
+.excalidraw-source button, #drawingDialog button {
+    font: inherit;
+    color: var(--color-accent);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    flex-shrink: 0;
+}
+
+#drawingDialog {
+    margin: auto;
+    width: min(48rem, 94vw);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-md);
+    box-shadow: var(--shadow-lg);
+}
+
+#drawingDialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+#drawingDialog form {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+}
+#drawingDialog pre {
+    padding: var(--spacing-sm);
+    font: var(--font-size-xs)/1.5 var(--font-mono);
+    background: var(--code-bg);
+    max-height: 65vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+@media print {
+    .site-header, .site-footer, .post-comments, .post-navigation, .post-tools,
+    .post-footer .archives-list, .post-resources, .toc-panel, .toc-float-button,
+    .back-to-top, .reading-progress-bar, .search-overlay { display: none !important; }
+    body, .main-content, .post-container, .post-container .container {
+        display: block;
+        padding: 0;
+    }
+    .post-body { font-size: 11pt; }
+    .post-body img { max-height: 85vh; object-fit: contain; }
+    .post-body table { display: table; table-layout: fixed; }
+    .post-body :is(th, td) { padding: 0.25em; }
+    .post-body :is(h2,h3,h4) { break-after: avoid; }
+    .post-license { break-inside: avoid; }
+}

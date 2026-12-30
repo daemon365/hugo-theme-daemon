@@ -38,144 +38,156 @@
 }
 
 .toc-panel {
+    --toc-gap: 2rem;
+    --toc-bottom: 10rem;
     position: fixed;
-    bottom: 7.5rem;
-    right: 2rem;
-    width: 280px;
-    max-height: 60vh;
+    right: var(--toc-gap);
+    bottom: var(--toc-bottom);
+    width: min(clamp(25rem, 31vw, 29rem), 100% - 2 * var(--toc-gap));
+    max-height: min(70vh, 100vh - var(--toc-bottom) - 5rem);
+    max-height: min(70dvh, 100dvh - var(--toc-bottom) - 5rem, 48rem);
     background: var(--color-bg);
     border: 1px solid var(--color-border-light);
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-xl);
-    opacity: 0;
-    visibility: hidden;
-    transform: scale(0.8) translateY(20px);
-    transform-origin: bottom right;
-    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    z-index: 1001;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    z-index: 1001;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity var(--transition-fast), transform var(--transition-fast), visibility 0s 150ms;
 }
 
 .toc-panel.active {
     opacity: 1;
     visibility: visible;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
+    transition-delay: 0s;
 }
 
 .toc-panel-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-md) var(--spacing-lg);
+    gap: var(--spacing-sm);
+    padding: 0.75rem var(--spacing-md) 0.75rem var(--spacing-lg);
     border-bottom: 1px solid var(--color-border-light);
 }
 
 .toc-panel-title {
     margin: 0;
     font-size: var(--font-size-base);
-    font-weight: 600;
-    color: var(--color-text);
+}
+
+.toc-position {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-tertiary);
+    font-variant-numeric: tabular-nums;
 }
 
 .toc-panel-close {
-    background: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-left: auto;
     border: none;
+    border-radius: var(--border-radius-full);
     cursor: pointer;
-    color: var(--color-text-tertiary);
-    padding: var(--spacing-xs);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--border-radius-sm);
-    transition: all var(--transition-fast);
+    color: var(--color-text-secondary);
+    background: transparent;
 }
 
 .toc-panel-close:hover {
-    background: var(--color-bg-secondary);
     color: var(--color-text);
+    background: var(--color-bg-secondary);
 }
 
 .toc-panel-nav {
-    flex: 1;
-    overflow-y: auto;
-    padding: var(--spacing-md);
-    font-size: var(--font-size-xs);
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    font-size: var(--font-size-sm);
+    line-height: 1.55;
 }
 
-.toc-panel-nav ul {
+.toc-panel-nav :is(ul, ol) {
     list-style: none;
-    padding-left: 0;
-    counter-reset: toc-counter;
 }
 
-.toc-panel-nav ul ul {
-    padding-left: var(--spacing-md);
-    margin-top: var(--spacing-xs);
-    counter-reset: toc-counter;
-}
-
-.toc-panel-nav li {
-    margin-bottom: var(--spacing-xs);
-    counter-increment: toc-counter;
-    border-radius: var(--border-radius-sm);
+/* Indicate depth without duplicating section numbers in article headings. */
+.toc-panel-nav li > :is(ul, ol) {
+    margin: 2px 0 var(--spacing-sm) var(--spacing-md);
+    padding-left: var(--spacing-sm);
+    border-left: 1px solid var(--color-border-light);
 }
 
 .toc-panel-nav a {
     display: block;
-    width: 100%;
-    padding: var(--spacing-xs) var(--spacing-sm);
-    color: var(--color-text-secondary);
-    border-radius: var(--border-radius-sm);
-    transition: all var(--transition-fast);
-    border-left: 2px solid transparent;
     position: relative;
+    margin-block: 2px;
+    padding: var(--spacing-sm) 0.75rem;
+    border-radius: var(--border-radius-sm);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    transition: color var(--transition-fast), background var(--transition-fast);
 }
 
-.toc-panel-nav a::before {
-    content: counters(toc-counter, ".") ". ";
-    color: var(--color-text-tertiary);
-    font-weight: 500;
-    margin-right: var(--spacing-xs);
+.toc-panel-nav nav > :is(ul, ol) > li > a {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text);
 }
 
 .toc-panel-nav a:hover {
-    color: var(--color-accent);
-    background: rgba(0, 122, 255, 0.06);
-    border-left-color: var(--color-accent);
-}
-
-.toc-panel-nav a:hover::before {
-    color: var(--color-accent);
+    background: var(--color-bg-secondary);
 }
 
 .toc-panel-nav a.active {
+    background: rgba(0, 122, 255, 0.08);
     color: var(--color-accent);
-    background: rgba(0, 122, 255, 0.12);
-    font-weight: 500;
-    border-left-color: var(--color-accent);
 }
 
 .toc-panel-nav a.active::before {
-    color: var(--color-accent);
-    font-weight: 600;
+    content: "";
+    position: absolute;
+    inset: 0.55rem auto 0.55rem 0;
+    width: 3px;
+    background: currentColor;
+    border-radius: var(--border-radius-full);
 }
 
-/* Mobile responsive */
 @media (max-width: 768px) {
-    .toc-panel {
-        right: 5%;
-        width: 90%;
-        max-width: 320px;
-    }
-    
-    .toc-panel.active {
-        right: 5%;
-    }
-    
     .toc-float-button {
-        bottom: 70px;
-        right: 1rem;
+        bottom: 5.625rem;
+    }
+
+    .toc-panel {
+        --toc-gap: 0.75rem;
+        --toc-bottom: 9.5rem;
+        max-height: calc(100vh - 11rem);
+        max-height: min(74dvh, 100dvh - 11rem);
+    }
+
+    .toc-panel-nav a {
+        padding-block: 0.675rem;
+    }
+
+    .toc-panel-nav li > :is(ul, ol) {
+        margin-left: 0.75rem;
+    }
+}
+
+/* Keep the panel beside the trigger in short landscape windows. */
+@media (max-height: 480px) and (min-width: 400px) {
+    .toc-panel {
+        right: 6rem;
+        width: min(27rem, 100% - 7rem);
+        bottom: 1rem;
+        max-height: calc(100vh - 2rem);
+        max-height: calc(100dvh - 2rem);
     }
 }

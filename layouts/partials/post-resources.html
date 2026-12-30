@@ -1,0 +1,51 @@
+{{- $zh := hasPrefix site.Language.Lang "zh" -}}
+{{- $drawings := slice -}}
+{{- if ne site.Params.features.excalidraw false -}}
+    {{- range findRESubmatch "(?i)<img\\s[^>]*?\\bsrc=[\"']/images/([a-z0-9_.-]+)\\.(png|jpg|jpeg|webp|svg)[\"'?]" .Content -}}
+        {{- $filename := printf "excalidraw/%s.excalidraw" (index . 1) -}}
+        {{- if and (not (in $drawings $filename)) (resources.Get $filename) -}}
+            {{- $drawings = $drawings | append $filename -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $sources := slice -}}
+{{- if ne site.Params.features.github false -}}
+    {{- $urls := .Params.sources | default slice -}}
+    {{- range findRESubmatch "<a\\s[^>]*?\\bhref=\"(https://github\\.com/[^\" ]+)\"" .Content -}}
+        {{- $urls = $urls | append (htmlUnescape (index . 1)) -}}
+    {{- end -}}
+    {{- range uniq $urls -}}
+        {{- $url := . -}}
+        {{- range findRESubmatch "^https://github\\.com/([\\w.-]+/[\\w.-]+)/blob/([^/]+)/(.+)$" $url -}}
+            {{- $sources = $sources | append (dict "url" $url "repo" (index . 1) "ref" (index . 2) "file" (index . 3)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if or $drawings $sources }}
+<details class="post-resources">
+    <summary>{{ cond $zh "本文源码与图稿" "Code and diagrams" }} ({{ add (len $drawings) (len $sources) }})</summary>
+    {{ range $drawings }}
+        {{- $diagram := partialCached "drawing.html" . . -}}
+        <div class="excalidraw-source">
+            <span>{{ path.Base . }}</span>
+            <button type="button" data-source="{{ $diagram.RelPermalink }}">{{ cond $zh "查看源文件" "Source" }}</button>
+            <a href="{{ $diagram.RelPermalink }}" download="{{ path.Base . }}">{{ cond $zh "下载" "Download" }}</a>
+        </div>
+    {{ end }}
+    {{ range $sources }}
+    <a class="github-source" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+        <strong>GitHub · {{ .repo }} @ {{ .ref }}</strong>
+        <span>{{ .file }}</span>
+    </a>
+    {{ end }}
+</details>
+{{ if $drawings }}
+<dialog id="drawingDialog" aria-labelledby="drawingTitle">
+    <form method="dialog">
+        <strong id="drawingTitle"></strong>
+        <button type="submit">{{ i18n "close" }}</button>
+    </form>
+    <pre tabindex="0"></pre>
+</dialog>
+{{ end }}
+{{- end }}

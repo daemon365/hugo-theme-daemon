@@ -1,0 +1,146 @@
+/* Reuse the original code block and copy button appearance. */
+.code-frame {
+    position: relative;
+    max-width: 100%;
+}
+.code-actions {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 0.25rem;
+    z-index: 10;
+}
+.code-actions button,
+.code-feedback,
+.code-fold,
+.code-tab {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius-sm);
+    font: var(--font-size-xs)/1.4 var(--font-sans);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+.code-actions button { display: flex; }
+.code-feedback { order: 1; cursor: default; max-width: 8rem; }
+.code-feedback:empty { display: none; }
+.code-actions .copied svg { color: var(--color-success); }
+.code-feedback.success {
+    position: absolute;
+    clip-path: inset(50%);
+}
+.code-frame button:is(:hover, :focus-visible, [aria-pressed="true"]),
+.code-tab:is(:hover, :focus-visible, [aria-selected="true"]) {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+@media (hover: hover) {
+    .code-frame:not(:hover, :focus-within) .code-actions button:not(.code-copy-btn) {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+@media screen and (hover: none), screen and (pointer: coarse) {
+    .post-body .code-frame > pre { padding-top: 2.75rem; }
+}
+
+.code-frame .plain-line { display: flex; }
+.code-frame .code-line.diff-add { background-color: #ddf8e4; }
+.code-frame .code-line.diff-remove { background-color: #ffe4e3; }
+.code-frame .code-marked {
+    background-color: #dceeff !important;
+    box-shadow: inset 2px 0 var(--color-accent);
+}
+
+.code-number {
+    display: none;
+    flex: none;
+    border: none;
+    width: 4ch;
+    margin-right: 1ch;
+    background: transparent;
+    color: var(--color-text-secondary);
+    text-align: right;
+    font: inherit;
+    user-select: none;
+    cursor: pointer;
+}
+.code-number::before { content: attr(data-number); }
+.numbered .code-number { display: inline-block; }
+.numbered :is(.ln, .lnt, span[style*="user-select"]) { display: none; }
+@media screen {
+    .code-frame .code-line { min-width: max-content; }
+    .code-frame > .code-folded .code-line:nth-child(n + 21) { display: none !important; }
+}
+.code-fold { display: block; margin: 0.5rem auto; }
+
+html:has(.code-screen[open]) { overflow: hidden; }
+.code-screen {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: none;
+    padding: 0;
+}
+.post-body .code-screen pre {
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    padding-top: 3.5rem;
+    overflow: auto;
+}
+.code-screen .code-actions {
+    inset: 0 0 auto;
+    padding: 0.5rem;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.code-tabs { margin: var(--spacing-xl) 0; }
+.code-tab-bar {
+    display: flex;
+    overflow-x: auto;
+    gap: var(--spacing-xs);
+    margin-bottom: var(--spacing-sm);
+}
+.code-tab { flex: none; }
+.code-tab[aria-selected="true"] { background: rgba(0, 122, 255, 0.05); }
+.code-panel[role="tabpanel"] > .code-tab-title { display: none; }
+.post-body .code-panel :is(pre, .highlight) { margin-block: 0; }
+
+@media print {
+    .code-actions, .code-fold, .code-number, .code-tab-bar { display: none !important; }
+    .code-panel[hidden], .code-panel[role="tabpanel"] > .code-tab-title { display: block !important; }
+    .post-body pre,
+    .post-body pre code,
+    .post-body pre code > span {
+        display: block !important;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overflow: visible;
+        min-width: 0;
+    }
+    .post-body .highlight { overflow: visible; }
+}
+
+.mermaid-staging {
+    position: fixed;
+    inset: 0;
+    visibility: hidden;
+    overflow: hidden;
+}
+/* During measurement even a short transition can clip the final SVG. */
+.mermaid-staging * { transition: none !important; }
+.mermaid-diagram {
+    margin: var(--spacing-xl) 0;
+    overflow-x: auto;
+}
+.mermaid-diagram svg {
+    display: block;
+    margin: auto;
+}

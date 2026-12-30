@@ -1,3 +1,9 @@
+{{- $disabled := slice -}}
+{{- range $key, $enabled := site.Params.features -}}
+    {{- if eq $enabled false }}{{ $disabled = $disabled | append (lower $key) }}{{ end -}}
+{{- end -}}
+{{- $article := and .IsPage (in (slice "post" "posts") .Type) -}}
+{{- $archives := eq .Layout "archives" -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language.Lang | default "en" }}">
 <head>
@@ -28,10 +34,25 @@
     <!-- Styles (main.css imports variables/base/layout and the component stylesheets) -->
     <link rel="stylesheet" href="{{ "css/main.css" | relURL }}">
 
+    {{ if ne site.Params.features.filters false }}
+    <link rel="stylesheet" href="{{ "css/components/search-filters.css" | relURL }}">
+    {{ end }}
+    {{ if or $article $archives }}
+    <link rel="stylesheet" href="{{ "css/components/reading.css" | relURL }}">
+    {{ end }}
+    {{ if .IsPage }}
+    <link rel="stylesheet" href="{{ "css/components/code-tools.css" | relURL }}">
+    {{ end }}
+    {{ if $article }}
+    <link rel="stylesheet" href="{{ "css/components/article-tools.css" | relURL }}">
+    {{ end }}
+    {{ if and $archives (ne site.Params.features.graph false) }}
+    <link rel="stylesheet" href="{{ "css/components/graph.css" | relURL }}">
+    {{ end }}
     {{ partial "math.html" . }}
     {{ block "head" . }}{{ end }}
 </head>
-<body data-base-url="{{ "/" | relURL }}">
+<body data-base-url="{{ "/" | relURL }}" data-disabled-features="{{ delimit $disabled " " }}"{{ with site.Data.popular }} data-site-popular{{ end }}>
     <!-- Reading Progress Bar -->
     <div class="reading-progress-bar"></div>
     
@@ -69,6 +90,15 @@
         }
     </script>
     
+    {{ if or $article $archives }}
+    <script src="{{ "js/components/reading.js" | relURL }}"></script>
+    {{ end }}
+    {{ if $article }}
+    <script src="{{ "js/components/article-tools.js" | relURL }}"></script>
+    {{ end }}
+    {{ if and $archives (ne site.Params.features.graph false) }}
+    <script src="{{ "js/components/graph.js" | relURL }}"></script>
+    {{ end }}
     {{ block "scripts" . }}{{ end }}
 </body>
 </html>
