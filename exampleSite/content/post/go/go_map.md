@@ -122,7 +122,7 @@ type bmap struct {
 
 来一个整体的图：
 
-![](https://daemon365.dev/images/bc444966-b890-4be6-b1d8-9d2596d5d4ec.png)
+![](https://daemon365.dev/images/go-map-hmap-buckets-and-overflow.png)
 
 当 map 的 key 和 value 都不是指针，并且 size 都小于 128 字节的情况下，会把 bmap 标记为不含指针，这样可以避免 gc 时扫描整个 hmap。但是，我们看 bmap 其实有一个 overflow 的字段，是指针类型的，破坏了 bmap 不含指针的设想，这时会把 overflow 移动到 extra 字段来。
 
@@ -139,7 +139,7 @@ type mapextra struct {
 
 bmap 是存放 k-v 的地方，我们把视角拉近，仔细看 bmap 的内部组成。
 
-![](https://daemon365.dev/images/ada04ce4-b4ec-4bb3-8add-e0d192f97184.png)
+![](https://daemon365.dev/images/go-map-bucket-memory-layout.png)
 
 上图就是 bucket 的内存模型，`HOB Hash` 指的就是 top hash。 注意到 key 和 value 是各自放在一起的，并不是 `key/value/key/value/...` 这样的形式。源码里说明这样的好处是在某些情况下可以省略掉 padding 字段，节省内存空间。
 
@@ -306,7 +306,7 @@ buckets 编号就是桶编号，当两个不同的 key 落在同一个桶中，�
 
 这里参考曹大 github 博客里的一张图，原图是 ascii 图，geek 味十足，可以从参考资料找到曹大的博客，推荐大家去看看。
 
-![](https://daemon365.dev/images/f2be4f24-de4f-451a-a8d5-98b3f6b005af.png)
+![](https://daemon365.dev/images/go-map-bucket-index-and-tophash.png)
 
 上图中，假定 B = 5，所以 bucket 总数就是 2^5 = 32。首先计算出待查找 key 的哈希，使用低 5 位 `00110`，找到对应的 6 号 bucket，使用高 8 位 `10010111`，对应十进制 151，在 6 号 bucket 中寻找 tophash 值（HOB hash）为 151 的 key，找到了 2 号槽位，这样整个查找过程就结束了。
 
@@ -442,7 +442,7 @@ b = b.overflow(t)
 
 当定位到一个具体的 bucket 时，里层循环就是遍历这个 bucket 里所有的 cell，或者说所有的槽位，也就是 bucketCnt=8 个槽位。整个循环过程：
 
-![](https://daemon365.dev/images/a9cc075b-aa24-4fab-8eb4-1061f4264fca.png)
+![](https://daemon365.dev/images/go-map-overflow-bucket-lookup.png)
 
 再说一下 minTopHash，当一个 cell 的 tophash 值小于 minTopHash 时，标志这个 cell 的迁移状态。因为这个状态值是放在 tophash 数组里，为了和正常的哈希值区分开，会给 key 计算出来的哈希值一个增量：minTopHash。这样就能区分正常的 top hash 值和表示状态的哈希值。
 
@@ -897,7 +897,7 @@ evacuate 函数的代码注释非常清晰，对着代码和注释是很容易�
 
 对于条件 2，就没这么简单了。要重新计算 key 的哈希，才能决定它到底落在哪个 bucket。例如，原来 B = 5，计算出 key 的哈希后，只用看它的低 5 位，就能决定它落在哪个 bucket。扩容后，B 变成了 6，因此需要多看一位，它的低 6 位决定 key 落在哪个 bucket。这称为 `rehash`。
 
-![](https://daemon365.dev/images/56e139d0-b8ed-40e0-b096-5a3f7659f208.png)
+![](https://daemon365.dev/images/go-map-rehash-extra-index-bit.png)
 
 因此，某个 key 在搬迁前后 bucket 序号可能和原来相等，也可能是相比原来加上 2^B（原来的 B 值），取决于 hash 值 第 6 bit 位是 0  还是 1。
 
@@ -915,7 +915,7 @@ map 在扩容后，会发生 key 的搬迁，原来落在同一个 bucket 中的
 
 例如，原始 B = 2，1号 bucket 中有 2 个 key 的哈希值低 3 位分别为：010，110。由于原来 B = 2，所以低 2 位 `10` 决定它们落在 2 号桶，现在 B 变成 3，所以 `010`、`110` 分别落入 2、6 号桶。
 
-![](https://daemon365.dev/images/404e0490-65f9-40d2-be46-6ad3d207ca33.png)
+![](https://daemon365.dev/images/go-map-bucket-split-on-doubling.png)
 
 理解了这个，后面讲 map 迭代的时候会用到。
 
@@ -958,15 +958,15 @@ useX = hash&newbit == 0
 
 扩容前，B = 2，共有 4 个 buckets，lowbits 表示 hash 值的低位。假设我们不关注其他 buckets 情况，专注在 2 号 bucket。并且假设 overflow 太多，触发了等量扩容（对应于前面的条件 2）。
 
-![](https://daemon365.dev/images/d8a63f0a-3592-4d2d-abbf-1d308dc24d1f.png)
+![](https://daemon365.dev/images/go-map-sparse-overflow-buckets.png)
 
 扩容完成后，overflow bucket 消失了，key 都集中到了一个 bucket，更为紧凑了，提高了查找的效率。
 
-![](https://daemon365.dev/images/7bcdec53-7b75-42bc-8cc4-55511b02c758.png)
+![](https://daemon365.dev/images/go-map-same-size-growth-compaction.png)
 
 假设触发了 2 倍的扩容，那么扩容完成后，老 buckets 中的 key 分裂到了 2 个 新的 bucket。一个在 x part，一个在 y 的 part。依据是 hash 的 lowbits。新 map 中 `0-3` 称为 x part，`4-7` 称为 y part。
 
-![](https://daemon365.dev/images/307e9ec7-d7e0-4a77-b188-ce43cd8ec41a.png)
+![](https://daemon365.dev/images/go-map-growth-xy-bucket-split.png)
 
 注意，上面的两张图忽略了其他 buckets 的搬迁情况，表示所有的 bucket 都搬迁完毕后的情形。实际上，我们知道，搬迁是一个“渐进”的过程，并不会一下子就全部搬迁完毕。所以在搬迁过程中，oldbuckets 指针还会指向原来老的 []bmap，并且已经搬迁完毕的 key 的 tophash 值会是一个状态值，表示 key 的搬迁去向。
 
@@ -1020,7 +1020,7 @@ go tool compile -S main.go
 
 这样，关于 map 迭代，底层的函数调用关系一目了然。先是调用 `mapiterinit` 函数初始化迭代器，然后循环调用 `mapiternext` 函数进行 map 迭代。
 
-![](https://daemon365.dev/images/275dddcd-9417-4ff2-bd86-1caa120df293.png)
+![](https://daemon365.dev/images/go-map-iterator-flow.png)
 
 迭代器的结构体定义：
 
@@ -1081,11 +1081,11 @@ it.offset = uint8(r >> h.B & (bucketCnt - 1))
 
 假设我们有下图所示的一个 map，起始时 B = 1，有两个 bucket，后来触发了扩容（这里不要深究扩容条件，只是一个设定），B 变成 2。并且， 1 号 bucket 中的内容搬迁到了新的 bucket，`1 号`裂变成 `1 号`和 `3 号`；`0 号` bucket 暂未搬迁。老的 bucket 挂在在 `*oldbuckets` 指针上面，新的 bucket 则挂在 `*buckets` 指针上面。
 
-![](https://daemon365.dev/images/ad3e49ca-d762-496e-81ac-5795bf1b19b3.png)
+![](https://daemon365.dev/images/go-map-partial-bucket-evacuation.png)
 
 这时，我们对此 map 进行遍历。假设经过初始化后，startBucket = 3，offset = 2。于是，遍历的起点将是 3 号 bucket 的 2 号 cell，下面这张图就是开始遍历时的状态：
 
-![](https://daemon365.dev/images/c26ab30d-161e-43d3-ab72-2420656e4cca.png)
+![](https://daemon365.dev/images/go-map-iterator-start-bucket-offset.png)
 
 标红的表示起始位置，bucket 遍历顺序为：3 -> 0 -> 1 -> 2。
 
@@ -1112,7 +1112,7 @@ minTopHash = 4
 
 依次遍历 3 号 bucket 的 cell，这时候会找到第一个非空的 key：元素 e。到这里，mapiternext 函数返回，这时我们的遍历结果仅有一个元素：
 
-![](https://daemon365.dev/images/583ed90d-8021-419f-920b-fb26156a9403.png)
+![](https://daemon365.dev/images/go-map-iteration-first-key.png)
 
 由于返回的 key 不为空，所以会继续调用 mapiternext 函数。
 
@@ -1120,7 +1120,7 @@ minTopHash = 4
 
 遍历结果集也因此壮大：
 
-![](https://daemon365.dev/images/c1e81445-397f-430c-86bb-dc62f261d074.png)
+![](https://daemon365.dev/images/go-map-iteration-after-bucket-3.png)
 
 新 3 号 bucket 遍历完之后，回到了新 0 号 bucket。0 号 bucket 对应老的 0 号 bucket，经检查，老 0 号 bucket 并未搬迁，因此对新 0 号 bucket 的遍历就改为遍历老 0 号 bucket。那是不是把老 0 号 bucket 中的所有 key 都取出来呢？
 
@@ -1128,17 +1128,17 @@ minTopHash = 4
 
 因此，`lowbits == 00` 的将进入遍历结果集：
 
-![](https://daemon365.dev/images/02c7c564-1e6c-463c-a3c6-e60b0f631cc5.png)
+![](https://daemon365.dev/images/go-map-iteration-after-bucket-0.png)
 
 和之前的流程一样，继续遍历新 1 号 bucket，发现老 1 号 bucket 已经搬迁，只用遍历新 1 号 bucket 中现有的元素就可以了。结果集变成：
 
-![](https://daemon365.dev/images/7de551d7-64c5-4c2f-8f54-73ac7c1c5e01.png)
+![](https://daemon365.dev/images/go-map-iteration-after-bucket-1.png)
 
 继续遍历新 2 号 bucket，它来自老 0 号 bucket，因此需要在老 0 号 bucket 中那些会裂变到新 2 号 bucket 中的 key，也就是 `lowbit == 10` 的那些 key。
 
 这样，遍历结果集变成：
 
-![](https://daemon365.dev/images/7369c973-b871-4903-b907-00a5a1d0a95a.png)
+![](https://daemon365.dev/images/go-map-iteration-complete.png)
 
 最后，继续遍历到新 3 号 bucket 时，发现所有的 bucket 都已经遍历完毕，整个迭代过程执行完毕。
 
