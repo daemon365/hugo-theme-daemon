@@ -4,7 +4,7 @@
 
 Daemon 是面向技术博客的 [Hugo](https://gohugo.io/) 主题，支持按阅读顺序组织系列文章、推荐相关文章和浏览器端全文搜索。界面提供简体中文和英文两种语言。
 
-已使用 **Hugo Extended 0.154.5** 验证构建，无需安装 Node.js。
+已使用 **Hugo 0.174.0** 验证构建，无需安装 Node.js。
 
 [阅读、代码与归档的 24 个开关](FEATURES.zh-CN.md) · [代码与图表示例](exampleSite/content/post/code-tools.md) · [浏览器测试](tests/README.md)
 
@@ -38,7 +38,7 @@ baseURL: "https://example.org/"
 title: "开发笔记"
 theme: "hugo-theme-daemon"
 defaultContentLanguage: "zh-cn"
-languageCode: "zh-cn"
+locale: "zh-cn"
 hasCJKLanguage: true
 
 pagination:
@@ -84,7 +84,7 @@ params:
     fullContent: true
 ```
 
-示例默认使用简体中文。英文站点可以将 `defaultContentLanguage` 和 `languageCode` 都设为 `en`，并移除 `hasCJKLanguage`。使用 `params.description` 设置页面元数据和 RSS 订阅源中的站点简介。
+示例默认使用简体中文。英文站点可以将 `defaultContentLanguage` 和 `locale` 都设为 `en`，并移除 `hasCJKLanguage`。使用 `params.description` 设置页面元数据和 RSS 订阅源中的站点简介。
 
 ### 写文章
 

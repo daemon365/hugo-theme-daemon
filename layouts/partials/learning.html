@@ -1,5 +1,5 @@
 {{- $zh := hasPrefix (lower site.Language.Lang) "zh" -}}
-{{- $routes := site.Data.learning -}}
+{{- $routes := hugo.Data.learning -}}
 {{- $series := site.GetPage "/series" -}}
 {{- $learning := and (ne site.Params.features.learning false) (or $routes (and $series $series.Pages)) -}}
 {{- $recent := slice -}}

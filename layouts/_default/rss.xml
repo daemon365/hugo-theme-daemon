@@ -15,7 +15,7 @@
     <link>{{ .Permalink }}</link>
     <description>{{ .Description | default site.Params.description | default site.Title }}</description>
     <generator>Hugo -- gohugo.io</generator>
-    <language>{{ site.LanguageCode | default site.Language.Lang }}</language>
+    <language>{{ site.Language.Locale | default site.Language.Lang }}</language>
     {{ with site.Params.authorEmail }}
     <managingEditor>{{ . }}{{ with site.Params.author }} ({{ . }}){{ end }}</managingEditor>
     <webMaster>{{ . }}{{ with site.Params.author }} ({{ . }}){{ end }}</webMaster>

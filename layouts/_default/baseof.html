@@ -52,7 +52,7 @@
     {{ partial "math.html" . }}
     {{ block "head" . }}{{ end }}
 </head>
-<body data-base-url="{{ "/" | relURL }}" data-disabled-features="{{ delimit $disabled " " }}"{{ with site.Data.popular }} data-site-popular{{ end }}>
+<body data-base-url="{{ "/" | relURL }}" data-disabled-features="{{ delimit $disabled " " }}"{{ with hugo.Data.popular }} data-site-popular{{ end }}>
     <!-- Reading Progress Bar -->
     <div class="reading-progress-bar"></div>
     

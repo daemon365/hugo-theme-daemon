@@ -1,5 +1,5 @@
 {{- $isPost := and .IsPage (in (slice "post" "posts") .Type) -}}
-{{- $lang := site.LanguageCode | default site.Language.Lang -}}
+{{- $lang := site.Language.Locale | default site.Language.Lang -}}
 {{- if eq (lower $lang) "zh-cn" }}{{ $lang = "zh-CN" }}{{ end -}}
 {{- $locale := cond (eq $lang "en") "en_US" (replace $lang "-" "_") -}}
 {{- $title := cond .IsHome site.Title (printf "%s - %s" .Title site.Title) -}}

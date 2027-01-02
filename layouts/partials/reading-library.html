@@ -20,7 +20,7 @@
     {{- if ne $features.popular false }}
     <details id="popular">
         <summary>{{ cond $zh "热门文章" "Popular posts" }}</summary>
-        {{- with site.Data.popular }}
+        {{- with hugo.Data.popular }}
             {{- $counts := . }}
             {{- $ranked := slice }}
             {{- range where site.RegularPages "Type" "in" (slice "post" "posts") }}

@@ -4,7 +4,7 @@
 
 Daemon is a [Hugo](https://gohugo.io/) theme for technical blogs. You can group posts into ordered series, recommend related articles and search the full text in the browser. The interface includes Simplified Chinese and English translations.
 
-Tested with **Hugo Extended 0.154.5**. No Node.js build step is needed.
+Tested with **Hugo 0.174.0**. No Node.js build step is needed.
 
 ## Try the example
 
@@ -36,7 +36,7 @@ baseURL: "https://example.org/"
 title: "Field Notes"
 theme: "hugo-theme-daemon"
 defaultContentLanguage: "zh-cn"
-languageCode: "zh-cn"
+locale: "zh-cn"
 hasCJKLanguage: true
 
 pagination:
@@ -82,7 +82,7 @@ params:
     fullContent: true
 ```
 
-The example defaults to Simplified Chinese. For a site written in English, set `defaultContentLanguage` and `languageCode` to `en` and remove `hasCJKLanguage`. Use `params.description` for the site description in page metadata and RSS feeds.
+The example defaults to Simplified Chinese. For a site written in English, set `defaultContentLanguage` and `locale` to `en` and remove `hasCJKLanguage`. Use `params.description` for the site description in page metadata and RSS feeds.
 
 ### Write a post
 
